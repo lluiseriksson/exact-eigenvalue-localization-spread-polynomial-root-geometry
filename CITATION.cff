@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "Exact Eigenvalue Localization, Matrix Spread, and Polynomial Root Geometry"
+message: "If you use this manuscript (CC-BY-4.0), Lean 4 formalization (MIT), or verification suite (MIT), please cite it as below."
+type: software
+authors:
+  - family-names: "Eriksson"
+    given-names: "Lluis"
+    email: "editor@airr.science"
+    affiliation: "Independent Researcher, Östersund, Sweden"
+version: "1.0.0"
+date-released: "2026-12-07"
+license: "MIT"
+repository-code: "https://github.com/lluiseriksson/exact-eigenvalue-localization-spread-polynomial-root-geometry"
+keywords:
+  - eigenvalue localization
+  - Brauer ovals of Cassini
+  - Gershgorin circles
+  - Ostrowski discs
+  - Brualdi lemniscates
+  - Mirsky matrix spread
+  - Laguerre-Samuelson inequality
+  - Wolkowicz-Styan bounds
+  - Bendixson-Hirsch theorem
+  - Enestrom-Kakeya theorem
+  - Fujiwara root bound
+  - Newton-Maclaurin log-concavity
+  - Lean 4 formalization

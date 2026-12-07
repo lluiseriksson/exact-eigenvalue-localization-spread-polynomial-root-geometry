@@ -1,0 +1,7 @@
+name = "eigenvalue-localization-spread-polynomial-root-geometry"
+version = "1.0.0"
+defaultTargets = ["EigenvalueLocalizationRootGeometry"]
+
+[[lean_lib]]
+name = "EigenvalueLocalizationRootGeometry"
+moreLeanArgs = ["-DwarningAsError=true"]
