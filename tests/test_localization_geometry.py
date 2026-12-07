@@ -10,15 +10,15 @@ import sys
 import sympy as sp
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT.joinpath("scripts")))
 
 import verify_zero_float as vzf  # noqa: E402
 
 
 def test_zero_float_ast_audit() -> None:
     for target in (
-        ROOT / "scripts" / "verify_zero_float.py",
-        ROOT / "tests" / "test_localization_geometry.py",
+        ROOT.joinpath("scripts", "verify_zero_float.py"),
+        ROOT.joinpath("tests", "test_localization_geometry.py"),
     ):
         res = vzf.audit_zero_float_ast(target)
         assert res["status"] == "ZERO_FLOAT_AST_CLEAN"
@@ -34,10 +34,11 @@ def test_laguerre_samuelson_wolkowicz_styan_and_grids() -> None:
     # Exhaustive finite-grid verification for N = 2, 3, 4 on {-2, -1, 0, 1, 3}
     grid = [sp.Integer(-2), sp.Integer(-1), sp.Integer(0), sp.Integer(1), sp.Integer(3)]
     for N in (2, 3, 4):
+        inv_N = sp.Rational(1, N)
         for tup in itertools.product(grid, repeat=N):
             S = sum(tup)
             mu = sp.Rational(S, N)
-            sig2 = sum((x - mu) ** 2 for x in tup) / N
+            sig2 = inv_N * sum((x - mu) ** 2 for x in tup)
             xmin, xmax = min(tup), max(tup)
             for xk in tup:
                 assert (xk - mu) ** 2 <= (N - 1) * sig2
@@ -82,11 +83,12 @@ def test_enestrom_kakeya_cauchy_fujiwara() -> None:
     w = sp.Symbol("w")
     P_expr = 5 * w**3 + 3 * w**2 + 2 * w + 1
     P_upper = sp.Poly(sp.expand(27 * P_expr.subs(w, sp.Rational(2, 3) * w)), w)
-    b_up = list(reversed(P_upper.all_coeffs()))  # [b0, b1, b2, b3]
+    b_up = list(reversed(P_upper.all_coeffs()))
     assert b_up == [27, 36, 36, 40]
     assert 0 < b_up[0] <= b_up[1] <= b_up[2] <= b_up[3]
     # Lower bound |z| >= 1/2 via reciprocal polynomial 8 * w^3 * P(1 / (2w)) = 5 + 6w + 8w^2 + 8w^3:
-    P_lower = sp.Poly(sp.expand(8 * w**3 * P_expr.subs(w, sp.Rational(1, 2) / w)), w)
+    P_recip = 5 + 3 * (2 * w) + 2 * (2 * w) ** 2 + 1 * (2 * w) ** 3
+    P_lower = sp.Poly(sp.expand(P_recip), w)
     b_lo = list(reversed(P_lower.all_coeffs()))
     assert b_lo == [5, 6, 8, 8]
     assert 0 < b_lo[0] <= b_lo[1] <= b_lo[2] <= b_lo[3]
@@ -109,7 +111,10 @@ def test_companion_and_newton_maclaurin_mixed_signs() -> None:
         e2 = r1 * r2 + r1 * r3 + r1 * r4 + r2 * r3 + r2 * r4 + r3 * r4
         e3 = r1 * r2 * r3 + r1 * r2 * r4 + r1 * r3 * r4 + r2 * r3 * r4
         e4 = r1 * r2 * r3 * r4
-        E1, E2, E3, E4 = e1 / 4, e2 / 6, e3 / 4, e4
+        E1 = sp.Rational(1, 4) * e1
+        E2 = sp.Rational(1, 6) * e2
+        E3 = sp.Rational(1, 4) * e3
+        E4 = e4
         assert E1**2 >= E2
         assert E2**2 >= E1 * E3
         assert E3**2 >= E2 * E4

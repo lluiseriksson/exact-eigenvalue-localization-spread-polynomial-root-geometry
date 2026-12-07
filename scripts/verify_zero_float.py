@@ -14,7 +14,7 @@ from typing import Any
 import sympy as sp
 
 FORBIDDEN_FLOAT_CALLS = frozenset({
-    "float", "Float", "evalf", "n", "N", "nroots", "nsolve", "complex", "round", "Decimal",
+    "float", "Float", "evalf", "n", "N", "nroots", "nsolve", "complex", "round", "Decimal", "sympify", "S",
 })
 FORBIDDEN_FLOAT_MODULES = frozenset({"math", "cmath", "numpy", "mpmath", "decimal", "scipy", "statistics"})
 
@@ -52,13 +52,7 @@ def audit_zero_float_ast(script_path: pathlib.Path | None = None) -> dict[str, A
             if node.module and node.module.split(".")[0] in FORBIDDEN_FLOAT_MODULES:
                 violations.append(f"line {node.lineno}: forbidden float module import {node.module}")
         elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
-            if (
-                isinstance(node.left, ast.Constant)
-                and isinstance(node.left.value, int)
-                and isinstance(node.right, ast.Constant)
-                and isinstance(node.right.value, int)
-            ):
-                violations.append(f"line {node.lineno}: raw Python int/int true division")
+            violations.append(f"line {node.lineno}: forbidden true-division '/' operator (use sp.Rational or joinpath)")
         elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
             if _is_neg_int_const(node.right):
                 violations.append(f"line {node.lineno}: negative exponent yields float on int base")
@@ -177,8 +171,8 @@ def verify_mirsky_bendixson_henrici() -> dict[str, Any]:
     """Section 4: Exact Frobenius H/K split, complex Mirsky-Henrici spread, and Bendixson-Hirsch."""
     # Symbolic 3x3 arbitrary real matrix Frobenius H/K split
     A = sp.Matrix(3, 3, lambda i, j: sp.Symbol(f"a_{i + 1}_{j + 1}", real=True))
-    H = (A + A.T) / 2
-    K = (A - A.T) / 2
+    H = sp.Rational(1, 2) * (A + A.T)
+    K = sp.Rational(1, 2) * (A - A.T)
     frob_A = sum(A[i, j] ** 2 for i in range(3) for j in range(3))
     frob_H = sum(H[i, j] ** 2 for i in range(3) for j in range(3))
     frob_K = sum(K[i, j] ** 2 for i in range(3) for j in range(3))
@@ -195,10 +189,10 @@ def verify_mirsky_bendixson_henrici() -> dict[str, Any]:
     frob2 = a**2 + b**2 + c**2 + d**2
     disc2 = (a - d) ** 2 + 4 * b * c  # (lam_1 - lam_2)^2
     # Regime 1 (real spectrum, disc2 >= 0): |lam_1 - lam_2|^2 = disc2, gap = 2*(b - c)^2
-    mirsky_2x2_real_gap = sp.expand(2 * (frob2 - tr2**2 / 2) - disc2)
+    mirsky_2x2_real_gap = sp.expand(2 * (frob2 - sp.Rational(1, 2) * tr2**2) - disc2)
     assert sp.expand(mirsky_2x2_real_gap - 2 * (b - c) ** 2) == 0
     # Regime 2 (complex conjugate spectrum, disc2 < 0): |lam_1 - lam_2|^2 = -disc2, gap = 2*(a-d)^2 + 2*(b+c)^2
-    mirsky_2x2_complex_gap = sp.expand(2 * (frob2 - tr2**2 / 2) - (-disc2))
+    mirsky_2x2_complex_gap = sp.expand(2 * (frob2 - sp.Rational(1, 2) * tr2**2) - (-disc2))
     assert sp.expand(mirsky_2x2_complex_gap - (2 * (a - d) ** 2 + 2 * (b + c) ** 2)) == 0
     # Explicit normal skew-symmetric witness [[0, 1], [-1, 0]]: disc2 = -4 < 0, complex gap = 0 (normal!)
     skew_subs = {a: sp.Integer(0), b: sp.Integer(1), c: sp.Integer(-1), d: sp.Integer(0)}
@@ -242,11 +236,12 @@ def verify_mirsky_bendixson_henrici() -> dict[str, Any]:
     assert max_spread_sq <= mirsky_rhs
 
     # Bendixson-Hirsch check on M3: ||K||_F^2 = (||M3||_F^2 - tr(M3^2))/2
-    K_M3 = (M3 - M3.T) / 2
+    K_M3 = sp.Rational(1, 2) * (M3 - M3.T)
     frob_K_M3 = sum(K_M3[i, j] ** 2 for i in range(3) for j in range(3))
     assert frob_K_M3 == sp.Rational(37, 2)
     # Max |Im(lam)|^2 = 9 <= frob_K_M3 / 2 = 37/4
-    assert sp.Integer(9) <= frob_K_M3 / 2
+    bendixson_bound_M3 = sp.Rational(1, 2) * frob_K_M3
+    assert sp.Integer(9) <= bendixson_bound_M3
 
     return {
         "frobenius_HK_split_exact": True,
@@ -254,7 +249,7 @@ def verify_mirsky_bendixson_henrici() -> dict[str, Any]:
         "mirsky_2x2_complex_gap": "2*(a - d)**2 + 2*(b + c)**2",
         "M3_henrici_delta": int(henrici_delta),
         "M3_mirsky_rhs": str(mirsky_rhs),
-        "M3_bendixson_imag_sq_bound": str(frob_K_M3 / 2),
+        "M3_bendixson_imag_sq_bound": str(bendixson_bound_M3),
     }
 
 

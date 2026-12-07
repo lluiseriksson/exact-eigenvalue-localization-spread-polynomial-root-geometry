@@ -1,7 +1,7 @@
 # Exact Eigenvalue Localization, Matrix Spread, and Polynomial Root Geometry
 
 **Author:** Lluis Eriksson (Independent Researcher, Östersund, Sweden)
-**Version:** `v1.0.1`
+**Version:** `v1.0.2`
 **License:** Code & Lean 4 formalization under MIT License; manuscript under CC-BY-4.0.
 
 ## Overview

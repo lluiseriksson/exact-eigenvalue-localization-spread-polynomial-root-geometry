@@ -646,12 +646,12 @@ theorem gershgorin_row_dominance_all_N (A : Nat → Nat → Int) (x : Nat → In
     omega
 
 /-- **Theorem 8** (`brauer_cassini_two_index_all_N`):
-    Exact all-`N` (`N ≥ 2`, `p ≠ q`) Brauer (1947) Oval of Cassini eigenvalue inclusion:
-    for any eigenpair `(lam, x)` with two largest entries `|x_p| ≥ |x_q| ≥ |x_j|` (`j ≠ p`),
+    Exact all-`N` (`1 ≤ p, q ≤ N`, applied to `p ≠ q` for Brauer (1947) ovals of Cassini)
+    eigenvalue inclusion for `Int` eigenpairs `(lam, x)` with `|x_p| ≥ |x_q| ≥ |x_j|` (`j ≠ p`):
     `|lam - A_{p,p}| * |x_p| ≤ R_p * |x_q|`, `|lam - A_{q,q}| * |x_q| ≤ R_q * |x_p|`,
     and whenever `x_q ≠ 0`, `|lam - A_{p,p}| * |lam - A_{q,q}| ≤ R_p * R_q` (while if `x_q = 0` and `x_p ≠ 0`, `lam = A_{p,p}`). -/
 theorem brauer_cassini_two_index_all_N (A : Nat → Nat → Int) (x : Nat → Int) (lam : Int) (N p q : Nat)
-    (hp1 : 1 ≤ p) (hpN : p ≤ N) (hq1 : 1 ≤ q) (hqN : q ≤ N) (hpq : p ≠ q)
+    (hp1 : 1 ≤ p) (hpN : p ≤ N) (hq1 : 1 ≤ q) (hqN : q ≤ N)
     (heig_p : sum1 (fun j => A p j * x j) N = lam * x p)
     (heig_q : sum1 (fun j => A q j * x j) N = lam * x q)
     (hmax_q : ∀ j, 1 ≤ j → j ≤ N → j ≠ p → absInt (x j) ≤ absInt (x q))
@@ -660,7 +660,6 @@ theorem brauer_cassini_two_index_all_N (A : Nat → Nat → Int) (x : Nat → In
     absInt (lam - A q q) * absInt (x q) ≤ deletedRowRadius A N q * absInt (x p) ∧
     (x q ≠ 0 → absInt (lam - A p p) * absInt (lam - A q q) ≤ deletedRowRadius A N p * deletedRowRadius A N q) ∧
     (x p ≠ 0 → x q = 0 → lam = A p p) := by
-  have _hq_ne_p : q ≠ p := Ne.symm hpq
   have hp_bound : absInt (lam - A p p) * absInt (x p) ≤ deletedRowRadius A N p * absInt (x q) := by
     have hsp := sum1_split_one (fun j => A p j * x j) p N hp1 hpN
     have hdiff : (lam - A p p) * x p = sum1 (fun j => if j = p then 0 else A p j * x j) N := by
@@ -1005,11 +1004,13 @@ theorem mirsky_henrici_complex_spread_sos_all_N (re im : Nat → Int) (N p q : N
   exact ⟨hid, by omega⟩
 
 /-- **Theorem 14** (`bendixson_skew_frobenius_imag_bound_all_N`):
-    Exact all-`M` conjugate-pair sum-extraction deficit coupled with the real skew-Frobenius
-    identity (Theorem 15): for conjugate imaginary-part pairs `±i β_j` (`1 ≤ j ≤ M`) satisfying
-    the Schur-skew bound `2 * ∑_{j=1}^M 2*β_j^2 ≤ ||A||_F^2 - tr(A^2) = 2 * ||K||_F^2`:
+    Exact all-`M` conjugate-pair sum-extraction deficit directly linked to the real
+    symmetry-departure Frobenius identity (Theorem 12): for conjugate imaginary-part pairs
+    `±i β_j` (`1 ≤ j ≤ M`) satisfying the Schur-skew bound
+    `2 * ∑_{j=1}^M 2*β_j^2 ≤ ||A||_F^2 - tr(A^2)`:
     (i) `∑_{j=1}^M 2*β_j^2 - 2*β_k^2 = 2 * ∑_{j ≠ k} β_j^2 ≥ 0`;
-    (ii) `4 * β_k^2 ≤ ||A||_F^2 - tr(A^2)` (equivalently `2 * β_k^2 ≤ ||K||_F^2`). -/
+    (ii) `4 * β_k^2 ≤ ||A||_F^2 - tr(A^2)`;
+    (iii) `8 * β_k^2 ≤ ∑_{i,j} (A_{i,j} - A_{j,i})^2 = 4 * ||K||_F^2` (via Theorem 12). -/
 theorem bendixson_skew_frobenius_imag_bound_all_N (A : Nat → Nat → Int) (β : Nat → Int) (N M k : Nat)
     (hk1 : 1 ≤ k) (hkM : k ≤ M)
     (hSchur : 2 * sum1 (fun j => 2 * β j ^ 2) M
@@ -1017,7 +1018,8 @@ theorem bendixson_skew_frobenius_imag_bound_all_N (A : Nat → Nat → Int) (β 
     sum1 (fun j => 2 * β j ^ 2) M - 2 * β k ^ 2
       = 2 * sum1 (fun j => if j = k then 0 else β j ^ 2) M ∧
     2 * β k ^ 2 ≤ sum1 (fun j => 2 * β j ^ 2) M ∧
-    4 * β k ^ 2 ≤ matSum (fun i j => A i j ^ 2) N - matSum (fun i j => A i j * A j i) N := by
+    4 * β k ^ 2 ≤ matSum (fun i j => A i j ^ 2) N - matSum (fun i j => A i j * A j i) N ∧
+    8 * β k ^ 2 ≤ matSum (fun i j => (A i j - A j i) ^ 2) N := by
   have hsp := sum1_split_one (fun j => 2 * β j ^ 2) k M hk1 hkM
   have hfac : sum1 (fun j => if j = k then 0 else 2 * β j ^ 2) M
       = 2 * sum1 (fun j => if j = k then 0 else β j ^ 2) M := by
@@ -1027,7 +1029,8 @@ theorem bendixson_skew_frobenius_imag_bound_all_N (A : Nat → Nat → Int) (β 
       = 2 * sum1 (fun j => if j = k then 0 else β j ^ 2) M := by omega
   have hnn : 0 ≤ sum1 (fun j => if j = k then 0 else β j ^ 2) M :=
     sum1_nonneg M (fun j _ _ => by split <;> first | exact Int.le_refl 0 | exact sq_nonneg_int _)
-  exact ⟨hid, by omega, by omega⟩
+  have hsym := frobenius_symmetric_skew_split_all_N A N
+  exact ⟨hid, by omega, by omega, by omega⟩
 
 /-- **Theorem 15** (`schur_symmetry_departure_nonneg_all_N`):
     Exact all-`N` real Frobenius-vs-`tr(A^2)` symmetry-departure deficit identity:
@@ -1147,24 +1150,34 @@ theorem enestrom_kakeya_telescoping_deficit_all_d (a : Nat → Int) (r : Int) (d
   omega
 
 /-- **Theorem 18** (`enestrom_kakeya_scaled_annulus`):
-    Exact cleared-denominator scaling monotonicity for Enestrom-Kakeya annulus bounds:
-    if `0 < p, q` and `q * a_k ≤ p * a_{k+1}` (`a_k / a_{k+1} ≤ p/q`) for all `k < d`, then
-    the rescaled coefficients `b_k = a_k * p^k * q^{d - k}` satisfy `b_k ≤ b_{k+1}` for all `k < d`. -/
+    Exact cleared-denominator scaling positivity and monotonicity for Enestrom-Kakeya annulus bounds:
+    if `0 < p, q` and `q * a_k ≤ p * a_{k+1}` for all `k < d`, then
+    the rescaled coefficients `b_k = a_k * p^k * q^{d - k}` satisfy `b_k ≤ b_{k+1}` for all `k < d`,
+    and whenever `0 < a 0`, `0 < b_0 = a_0 * p^0 * q^d` (so `0 < b_0 ≤ b_1 ≤ ... ≤ b_d`). -/
 theorem enestrom_kakeya_scaled_annulus (a : Nat → Int) (p q : Int) (d : Nat)
     (hp : 0 < p) (hq : 0 < q) (hratio : ∀ k, k < d → q * a k ≤ p * a (k + 1)) :
-    ∀ k, k < d → a k * p ^ k * q ^ (d - k) ≤ a (k + 1) * p ^ (k + 1) * q ^ (d - (k + 1)) := by
-  intro k hk
-  have h1 := hratio k hk
-  have hpk : 0 < p ^ k := pos_pow_int p hp k
-  have hqk : 0 < q ^ (d - (k + 1)) := pos_pow_int q hq (d - (k + 1))
-  have hfac : 0 < p ^ k * q ^ (d - (k + 1)) := Int.mul_pos hpk hqk
-  have hmul := Int.mul_le_mul_of_nonneg_right h1 (by omega : 0 ≤ p ^ k * q ^ (d - (k + 1)))
-  have hpow_p : p ^ (k + 1) = p * p ^ k := by grind
-  have hpow_q : q ^ (d - k) = q * q ^ (d - (k + 1)) := by
-    have hsplit : d - k = (d - (k + 1)) + 1 := by omega
-    rw [hsplit]; grind
-  rw [hpow_p, hpow_q]
-  grind
+    (∀ k, k < d → a k * p ^ k * q ^ (d - k) ≤ a (k + 1) * p ^ (k + 1) * q ^ (d - (k + 1))) ∧
+    (0 < a 0 → 0 < a 0 * p ^ 0 * q ^ d) := by
+  constructor
+  · intro k hk
+    have h1 := hratio k hk
+    have hpk : 0 < p ^ k := pos_pow_int p hp k
+    have hqk : 0 < q ^ (d - (k + 1)) := pos_pow_int q hq (d - (k + 1))
+    have hfac : 0 < p ^ k * q ^ (d - (k + 1)) := Int.mul_pos hpk hqk
+    have hmul := Int.mul_le_mul_of_nonneg_right h1 (by omega : 0 ≤ p ^ k * q ^ (d - (k + 1)))
+    have hpow_p : p ^ (k + 1) = p * p ^ k := by grind
+    have hpow_q : q ^ (d - k) = q * q ^ (d - (k + 1)) := by
+      have hsplit : d - k = (d - (k + 1)) + 1 := by omega
+      rw [hsplit]; grind
+    rw [hpow_p, hpow_q]
+    grind
+  · intro ha0
+    have hqd : 0 < q ^ d := pos_pow_int q hq d
+    have hp0 : p ^ 0 = 1 := by grind
+    rw [hp0]
+    have h1 : a 0 * 1 = a 0 := by grind
+    rw [h1]
+    exact Int.mul_pos ha0 hqd
 
 /-- **Theorem 19** (`cauchy_geometric_radius_deficit_all_d`):
     Exact all-degree `d : Nat` Cauchy (1829) root-radius geometric-series deficit identity:
@@ -1255,17 +1268,13 @@ theorem cauchy_vs_fujiwara_qbeta_crossover (p q : Int) (hp : 0 ≤ p) (hq : 0 < 
     have hc : cauchyQBetaNum p q ^ 4 = 16 * q ^ 4 := by
       simp only [cauchyQBetaNum, hple, ↓reduceIte]; grind
     have hp4_lt : p ^ 4 < q ^ 4 := by
-      have hp2_le : p ^ 2 ≤ q ^ 2 := by
-        have hfac : q ^ 2 - p ^ 2 = (q - p) * (q + p) := by grind
-        have hpos : 0 < (q - p) * (q + p) := Int.mul_pos (by omega) (by omega)
-        omega
       have hp2_nn : 0 ≤ p ^ 2 := sq_nonneg_int p
       have hq2_pos : 0 < q ^ 2 := pos_pow_int q hq 2
-      have hfac2 : q ^ 4 - p ^ 4 = (q ^ 2 - p ^ 2) * (q ^ 2 + p ^ 2) := by grind
       have hq2_gt : p ^ 2 < q ^ 2 := by
         have hfac : q ^ 2 - p ^ 2 = (q - p) * (q + p) := by grind
         have hpos : 0 < (q - p) * (q + p) := Int.mul_pos (by omega) (by omega)
         omega
+      have hfac2 : q ^ 4 - p ^ 4 = (q ^ 2 - p ^ 2) * (q ^ 2 + p ^ 2) := by grind
       have hpos2 : 0 < (q ^ 2 - p ^ 2) * (q ^ 2 + p ^ 2) := Int.mul_pos (by omega) (by omega)
       omega
     simp only [fujiwaraQBetaPow4Num]

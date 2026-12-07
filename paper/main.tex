@@ -190,7 +190,7 @@ Let $A$ be an $N \times N$ matrix, $\lambda$ an eigenvalue, and $x \neq 0$ an ei
 \end{theorem}
 
 \begin{proof}
-From $(\lambda - a_{pp}) x_p = \sum_{j \neq p} a_{pj} x_j$ and the triangle inequality, $|\lambda - a_{pp}|\,|x_p| \le R_p(A)\,|x_q| \le R_p(A)\,|x_p|$. Dividing by $|x_p| > 0$ yields~\eqref{eq:gershgorin}. For~(b), if $x_q = 0$, then $|\lambda - a_{pp}|\,|x_p| \le 0$ forces $\lambda = a_{pp}$. If $x_q \neq 0$, combining $|\lambda - a_{pp}|\,|x_p| \le R_p(A)\,|x_q|$ with $|\lambda - a_{qq}|\,|x_q| \le R_q(A)\,|x_p|$ and canceling $|x_p|\,|x_q| > 0$ yields~\eqref{eq:brauer}.
+From $(\lambda - a_{pp}) x_p = \sum_{j \neq p} a_{pj} x_j$ and the triangle inequality, $|\lambda - a_{pp}|\,|x_p| \le R_p(A)\,|x_p|$ (valid for all $N \ge 1$). Dividing by $|x_p| > 0$ yields~\eqref{eq:gershgorin}. For~(b) ($N \ge 2$), the same row estimate tightened with $|x_j| \le |x_q|$ ($j \neq p$) gives $|\lambda - a_{pp}|\,|x_p| \le R_p(A)\,|x_q|$. If $x_q = 0$, then $|\lambda - a_{pp}|\,|x_p| \le 0$ forces $\lambda = a_{pp}$. If $x_q \neq 0$, combining $|\lambda - a_{pp}|\,|x_p| \le R_p(A)\,|x_q|$ with $|\lambda - a_{qq}|\,|x_q| \le R_q(A)\,|x_p|$ and canceling $|x_p|\,|x_q| > 0$ yields~\eqref{eq:brauer}.
 \end{proof}
 
 \begin{theorem}[Cassini Oval Pinching, Axial Shrinkage, and Union Inclusion; Lean Theorem~9]\label{thm:cassini-shrink}
@@ -304,7 +304,7 @@ Let $d \ge 1$, $a_0,\dots,a_d \in \mathbb{R}$, and $r \in \mathbb{R}$.
     = a_d (r - 1) r^d + a_0 (r^d - 1) + \sum_{k=1}^{d-1} (a_k - a_{k-1})(r^d - r^k).
   \end{equation}
   Whenever $0 < a_0 \le a_1 \le \dots \le a_d$ and $r > 1$, the first term is strictly positive and all remaining terms are nonnegative, so $a_0 + \sum_{k=1}^d (a_k - a_{k-1}) r^k < a_d r^{d+1}$, certifying that every root of $P$ satisfies $|z| \le 1$~\cite{Enestrom1893,Kakeya1912}.
-  \item[(b)] \emph{(Cleared scaled annulus law)} If $a_0 > 0$, $p, q > 0$, and $q a_k \le p a_{k+1}$ for all $0 \le k < d$ (which inductively forces $a_k > 0$ and $a_k / a_{k+1} \le p/q$ for every $k$), then the rescaled positive coefficients $b_k \coloneqq a_k p^k q^{d-k}$ of $q^d P(p w / q)$ satisfy $0 < b_0 \le b_1 \le \dots \le b_d$, yielding the upper Enestr\"om--Kakeya annulus bound $|z| \le p/q$ without division. Applying the same criterion to the reciprocal polynomial $z^d P(1/z)$ yields the complementary lower annulus bound.
+  \item[(b)] \emph{(Cleared scaled annulus law)} If $a_0 > 0$, $p, q > 0$, and $q a_k \le p a_{k+1}$ for all $0 \le k < d$ (which inductively forces $a_k > 0$ and $a_k / a_{k+1} \le p/q$ for every $k$), then the rescaled positive coefficients $b_k \coloneqq a_k p^k q^{d-k}$ of $q^d P(p w / q)$ satisfy $0 < b_0 \le b_1 \le \dots \le b_d$, yielding the upper Enestr\"om--Kakeya annulus bound $|z| \le p/q$ without division. Applying the same criterion with positive reciprocal parameters $(p', q')$ to $z^d P(1/z)$ yields the complementary lower annulus bound $|z| \ge q'/p'$.
 \end{enumerate}
 \end{theorem}
 
@@ -321,7 +321,7 @@ For every degree $d \ge 1$:
     M \sum_{k=0}^{d-1} R_C^k = R_C^d - 1, \qquad
     \sum_{k=0}^{d-1} |a_k|\,R_C^k \le R_C^d - 1 < R_C^d,
   \end{equation}
-  certifying $|z| < 1 + M$ for every root $z$ (since $\sum_{k=0}^{d-1} |a_k|\, r^{k - d}$ is strictly decreasing in $r > 0$, so $|z| \ge R_C$ is impossible).
+  certifying $|z| < 1 + M$ for every root $z$ (since $\sum_{k=0}^{d-1} |a_k|\, r^{k - d}$ is non-increasing in $r > 0$, so $|z| \ge R_C$ implies $\sum_{k=0}^{d-1}|a_k|\,|z|^{k-d} \le \sum_{k=0}^{d-1}|a_k| R_C^{k-d} < 1$, a contradiction).
   \item[(b)] \emph{(Fujiwara binary telescoping~\cite{Fujiwara1916})} Clearing $2^d$ in Fujiwara's weight partition $\sum_{k=1}^{d-1} 2^{-k} + 2\cdot 2^{-d} = 1$ yields the exact integer identity
   \begin{equation}\label{eq:fujiwara-bin}
     \sum_{k=1}^{d-1} 2^{d - k} + 2 = 2^d,
@@ -559,19 +559,19 @@ Every main algebraic theorem in Sections~\ref{sec:traces}--\ref{sec:newton} has 
 6  & \codetbl{mirsky_two_point_spread_sos_all_N}         & All-$N$ Mirsky two-point real spread SOS identity (Thm~\ref{thm:mirsky-real}) \\
 \midrule
 7  & \codetbl{gershgorin_row_dominance_all_N}            & All-$N$ integer Ger\v{s}gorin disc eigenvalue containment (Thm~\ref{thm:gershgorin-brauer}(a)) \\
-8  & \codetbl{brauer_cassini_two_index_all_N}            & All-$N$ ($p\neq q$) integer Brauer--Cassini oval + $x_q=0$ case (Thm~\ref{thm:gershgorin-brauer}(b)) \\
+8  & \codetbl{brauer_cassini_two_index_all_N}            & All-$N$ integer Brauer--Cassini oval + $x_q=0$ degeneracy (Thm~\ref{thm:gershgorin-brauer}(b)) \\
 9  & \codetbl{cassini_oval_pinching_and_shrinkage}       & Pinching $R<c$, gap $2R(c-R)$, union inclusion ($R_i\ge 0$) (Thm~\ref{thm:cassini-shrink}) \\
 10 & \codetbl{ostrowski_holder_half_disc_all_N}          & All-$N$ Ostrowski $\alpha=\tfrac{1}{2}$ Cauchy--Schwarz + $(R-C)^2$ gap (Thm~\ref{thm:ostrowski}) \\
 11 & \codetbl{brualdi_three_cycle_lemniscate}            & Brualdi 3-cycle union ($R_i\ge 0$) + $s^6 > 27R^6$ centroid margin (Thm~\ref{thm:brualdi}) \\
 \midrule
 12 & \codetbl{frobenius_symmetric_skew_split_all_N}      & All-$N$ real orthogonal Frobenius $H/K$ split for $\Fnorm{A}^2,\tr(A^2)$ (Thm~\ref{thm:frobenius-split}) \\
 13 & \codetbl{mirsky_henrici_complex_spread_sos_all_N}   & All-$N$ complex Mirsky--Henrici spread SOS with $\Delta \ge 0$ (Thm~\ref{thm:mirsky-henrici}) \\
-14 & \codetbl{bendixson_skew_frobenius_imag_bound_all_N} & Conjugate-pair deficit coupled with Schur-skew bound (Thm~\ref{thm:bendixson-2x2}(a)) \\
+14 & \codetbl{bendixson_skew_frobenius_imag_bound_all_N} & Conjugate-pair deficit linked to skew-Frobenius split (Thm~\ref{thm:bendixson-2x2}(a)) \\
 15 & \codetbl{schur_symmetry_departure_nonneg_all_N}     & All-$N$ real Schur symmetry deficit $2(\Fnorm{A}^2{-}\tr(A^2))=4\Fnorm{K}^2$ (Thm~\ref{thm:frobenius-split}) \\
 16 & \codetbl{mirsky_two_by_two_exact_spread}            & Exact two-regime $2\times 2$ Mirsky--Henrici gaps (real \& complex) (Thm~\ref{thm:bendixson-2x2}(b)) \\
 \midrule
 17 & \codetbl{enestrom_kakeya_telescoping_deficit_all_d} & All-degree $d \ge 1$ Enestr\"om--Kakeya positive telescoping deficit (Thm~\ref{thm:enestrom-kakeya}(a)) \\
-18 & \codetbl{enestrom_kakeya_scaled_annulus}            & Cleared-denominator scaled Enestr\"om--Kakeya annulus monotonicity (Thm~\ref{thm:enestrom-kakeya}(b)) \\
+18 & \codetbl{enestrom_kakeya_scaled_annulus}            & Cleared scaled Enestr\"om--Kakeya positivity \& monotonicity (Thm~\ref{thm:enestrom-kakeya}(b)) \\
 19 & \codetbl{cauchy_geometric_radius_deficit_all_d}     & All-degree $d \ge 0$ Cauchy geometric-series root-radius deficit (Thm~\ref{thm:cauchy-fujiwara}(a)) \\
 20 & \codetbl{fujiwara_binary_telescoping_all_d}         & All-degree $d \ge 1$ Fujiwara binary identity $\sum 2^{d-k}+2 = 2^d$ (Thm~\ref{thm:cauchy-fujiwara}(b)) \\
 21 & \codetbl{cauchy_vs_fujiwara_qbeta_crossover}        & Parametric $\beta=p/q \ge 0$ crossover on $Q_\beta(z)=z^4-\beta z^3-1$ (Prop~\ref{prop:qbeta}) \\
@@ -588,9 +588,9 @@ Every main algebraic theorem in Sections~\ref{sec:traces}--\ref{sec:newton} has 
 \begin{remark}[Scope Boundary and Verification Hygiene]\label{rem:scope}
 To preserve strict transparency between formal and analytic layers, we delineate the exact scope of each verification engine:
 \begin{enumerate}
-  \item \emph{Machine-checked Lean~4.36.0 kernel (\code{Int}):} All 26 theorems in Table~\ref{tab:lean-map} are proved over the exact integer ring $\mathbb{Z}$ with cleared denominators, no floating-point arithmetic, and zero external libraries. By homogeneity and polynomial identity equivalence over integral domains, every polynomial SOS and telescoping identity lifts verbatim to $\mathbb{Q}$ and $\mathbb{R}$, while the cleared inequalities lift to $\mathbb{Q}$ and (by density/continuity) to $\mathbb{R}$.
+  \item \emph{Machine-checked Lean~4.36.0 kernel (\code{Int}):} All 26 theorems in Table~\ref{tab:lean-map} are proved over the exact integer ring $\mathbb{Z}$ with cleared denominators, no floating-point arithmetic, and zero external libraries. By homogeneity and polynomial identity equivalence over integral domains, every polynomial SOS and telescoping identity lifts verbatim to $\mathbb{Q}$ and $\mathbb{R}$; cleared weak inequalities ($\le$) lift to $\mathbb{R}$ by density/continuity, while strict inequalities ($<$) lift directly via positivity of the explicit factored, SOS, or telescoping deficit terms.
   \item \emph{Classical analytic bridges over $\mathbb{C}$:} Standard complex-analytic facts that connect these exact algebraic deficits to general complex matrices and polynomials---namely Schur's unitary triangularization yielding $\Delta(A) = \Fnorm{A}^2 - \sum_{i=1}^N |\lambda_i|^2 \ge 0$ and $\sum 2\beta_j^2 \le \Fnorm{K}^2$, the complex modulus triangle inequality in Ger\v{s}gorin/Brauer/Enestr\"om--Kakeya/Cauchy/Fujiwara, and the spectral identification of companion matrices with monic polynomials---are cited from standard references~\cite{HornJohnson2013,Varga2004,Marden1966} rather than re-formalized from a $\mathbb{C}$/topology library.
-  \item \emph{Symbolic exactness vs.\ visual coordinates:} Both the SymPy script \code{scripts/verify_zero_float.py} and the 6-test \code{pytest} suite \code{tests/test_localization_geometry.py} pass a hardened AST float audit (\code{ZERO_FLOAT_AST_CLEAN}, zero float/complex literals, zero numerical solvers such as \code{nroots}/\code{nsolve}, zero negative integer powers). High-precision 35-digit \code{mpmath} arithmetic is strictly confined to \code{scripts/compute_fig1_coords.py} solely for plotting Figure~\ref{fig:localization} and reporting decimal reference values ($2^{3/4}$, $r_{\max}(\beta)$, $\sqrt{0.51}$).
+  \item \emph{Symbolic exactness vs.\ visual coordinates:} Both the SymPy script \code{scripts/verify_zero_float.py} and the 6-test \code{pytest} suite \code{tests/test_localization_geometry.py} pass a maximally hardened AST audit (\code{ZERO_FLOAT_AST_CLEAN}, zero float/complex literals, zero \code{/} true-division operators anywhere in either file, zero numerical solvers such as \code{nroots}/\code{nsolve}/\code{sympify}, zero negative integer powers). High-precision 35-digit \code{mpmath} arithmetic is strictly confined to \code{scripts/compute_fig1_coords.py} solely for plotting Figure~\ref{fig:localization} and reporting decimal reference values ($2^{3/4}$, $r_{\max}(\beta)$, $\sqrt{0.51}$).
 \end{enumerate}
 \end{remark}
 

@@ -15,11 +15,25 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Build Lean 4.36.0 standalone formalization and audit axioms
+      - name: Build Lean 4.36.0 standalone formalization and programmatically audit 26/26 core axioms
         working-directory: lean
         run: |
           lake build
-          lake env lean AuditAxioms.lean
+          lake env lean AuditAxioms.lean | tee axioms.log
+          python3 -c '
+          import re, pathlib
+          log = pathlib.Path("axioms.log").read_text(encoding="utf-8")
+          assert "sorryAx" not in log, "Found sorryAx!"
+          blocks = re.findall(r"^\x27EigenvalueLocalizationRootGeometry\.\w+\x27 (?:depends on axioms: \[[^\]]*\]|does not depend on any axioms)", log, re.M)
+          assert len(blocks) == 26, f"Expected 26 audited theorems, got {len(blocks)}"
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for b in blocks:
+              m = re.search(r"\[([^\]]*)\]", b)
+              if m:
+                  used = {x.strip() for x in m.group(1).split(",") if x.strip()}
+                  assert used <= allowed, f"Non-core axioms in {b}: {used - allowed}"
+          print("AXIOM_AUDIT_26_OF_26_CORE_ONLY_VERIFIED")
+          '
 
   python-verify:
     runs-on: ubuntu-latest
@@ -31,7 +45,8 @@ jobs:
           python-version: '3.12'
       - name: Install dependencies
         run: pip install sympy pytest mpmath
-      - name: Run zero-float symbolic verifier and pytest suite
+      - name: Run zero-float symbolic verifier, AST-audited pytest suite, and Figure 1 coordinate generator
         run: |
           python scripts/verify_zero_float.py
           pytest -v
+          python scripts/compute_fig1_coords.py >/dev/null
