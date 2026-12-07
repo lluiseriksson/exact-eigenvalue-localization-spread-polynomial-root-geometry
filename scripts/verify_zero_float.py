@@ -13,13 +13,30 @@ from typing import Any
 
 import sympy as sp
 
-FORBIDDEN_FLOAT_CALLS = frozenset({"float", "Float", "evalf", "n", "N"})
+FORBIDDEN_FLOAT_CALLS = frozenset({
+    "float", "Float", "evalf", "n", "N", "nroots", "nsolve", "complex", "round", "Decimal",
+})
 FORBIDDEN_FLOAT_MODULES = frozenset({"math", "cmath", "numpy", "mpmath", "decimal", "scipy", "statistics"})
 
 
+def _is_neg_int_const(node: ast.AST) -> bool:
+    if isinstance(node, ast.Constant) and isinstance(node.value, int) and node.value < 0:
+        return True
+    if (
+        isinstance(node, ast.UnaryOp)
+        and isinstance(node.op, ast.USub)
+        and isinstance(node.operand, ast.Constant)
+        and isinstance(node.operand.value, int)
+        and node.operand.value > 0
+    ):
+        return True
+    return False
+
+
 def audit_zero_float_ast(script_path: pathlib.Path | None = None) -> dict[str, Any]:
-    """Verify via AST traversal that this module contains zero float/complex literals,
-    float coercions, float-module imports, or raw Python int/int divisions."""
+    """Verify via hardened AST traversal that a module contains zero float/complex literals,
+    float coercions, numerical root solvers, float-module imports, negative integer powers,
+    or raw Python int/int divisions."""
     path = pathlib.Path(__file__) if script_path is None else script_path
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source, filename=str(path))
@@ -42,12 +59,17 @@ def audit_zero_float_ast(script_path: pathlib.Path | None = None) -> dict[str, A
                 and isinstance(node.right.value, int)
             ):
                 violations.append(f"line {node.lineno}: raw Python int/int true division")
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
+            if _is_neg_int_const(node.right):
+                violations.append(f"line {node.lineno}: negative exponent yields float on int base")
         elif isinstance(node, ast.Call):
             fn = node.func
             if isinstance(fn, ast.Name) and fn.id in FORBIDDEN_FLOAT_CALLS:
                 violations.append(f"line {node.lineno}: forbidden call {fn.id}()")
             elif isinstance(fn, ast.Attribute) and fn.attr in FORBIDDEN_FLOAT_CALLS:
                 violations.append(f"line {node.lineno}: forbidden method .{fn.attr}()")
+            elif isinstance(fn, ast.Name) and fn.id == "pow" and len(node.args) >= 2 and _is_neg_int_const(node.args[1]):
+                violations.append(f"line {node.lineno}: pow() with negative exponent")
     assert not violations, f"Zero-float AST audit failed: {violations}"
     return {"status": "ZERO_FLOAT_AST_CLEAN", "file": path.name, "violations": len(violations)}
 
@@ -58,7 +80,6 @@ def verify_laguerre_samuelson_wolkowicz_styan() -> dict[str, Any]:
     for N in range(2, 8):
         xs = sp.symbols(f"x1:{N + 1}", real=True)
         S = sum(xs)
-        mu = S / N
         var_num = sum((N * x - S) ** 2 for x in xs)
 
         # 1. Outer Laguerre-Samuelson exact SOS identity for k = 0
@@ -129,12 +150,12 @@ def verify_gershgorin_brauer_ostrowski_brualdi() -> dict[str, Any]:
     R_rows = [sum(abs(A3[i, j]) for j in range(3) if j != i) for i in range(3)]
     assert R_rows == [sp.Rational(1, 2), sp.Integer(1), sp.Rational(1, 2)]
     for ev in eigs:
-        in_oval = any(
-            sp.simplify(abs(ev - A3[p, p]) * abs(ev - A3[q, q]) - R_rows[p] * R_rows[q]) <= 0
+        strictly_in_oval = any(
+            sp.simplify(abs(ev - A3[p, p]) * abs(ev - A3[q, q]) - R_rows[p] * R_rows[q]) < 0
             for p in range(3)
             for q in range(p + 1, 3)
         )
-        assert in_oval
+        assert strictly_in_oval
 
     # Exact Ostrowski alpha=1/2 improvement check for asymmetric radii R=1, C=9: sqrt(RC)=3 < (R+C)/2=5
     R_ex, C_ex = sp.Integer(1), sp.Integer(9)
@@ -142,7 +163,6 @@ def verify_gershgorin_brauer_ostrowski_brualdi() -> dict[str, Any]:
     assert sp.expand((R_ex + C_ex) ** 2 - 4 * R_ex * C_ex) == (R_ex - C_ex) ** 2
 
     # Brualdi equilateral 3-cycle centroid exclusion at s > 2*R: (s/sqrt(3))^6 = s^6/27 > R^6 when s > 2*R
-    s_sym = sp.Symbol("s", positive=True)
     assert sp.simplify((2 * R) ** 6 - 27 * R**6 - 37 * R**6) == 0
 
     return {
@@ -168,14 +188,38 @@ def verify_mirsky_bendixson_henrici() -> dict[str, Any]:
     assert sp.expand(tr_A2 - (frob_H - frob_K)) == 0
     assert sp.expand(frob_A - tr_A2 - 2 * frob_K) == 0
 
-    # Exact 2x2 Mirsky-Henrici spread identity
+    # Exact two-regime 2x2 Mirsky-Henrici spread identities for real A = [[a, b], [c, d]]
     a, b, c, d = sp.symbols("a b c d", real=True)
     A2 = sp.Matrix([[a, b], [c, d]])
     tr2 = A2.trace()
     frob2 = a**2 + b**2 + c**2 + d**2
-    disc2 = (a - d) ** 2 + 4 * b * c  # (lam_1 - lam_2)^2 for real or complex eigenvalues
-    mirsky_2x2_gap = sp.expand(2 * (frob2 - tr2**2 / 2) - disc2)
-    assert sp.expand(mirsky_2x2_gap - 2 * (b - c) ** 2) == 0
+    disc2 = (a - d) ** 2 + 4 * b * c  # (lam_1 - lam_2)^2
+    # Regime 1 (real spectrum, disc2 >= 0): |lam_1 - lam_2|^2 = disc2, gap = 2*(b - c)^2
+    mirsky_2x2_real_gap = sp.expand(2 * (frob2 - tr2**2 / 2) - disc2)
+    assert sp.expand(mirsky_2x2_real_gap - 2 * (b - c) ** 2) == 0
+    # Regime 2 (complex conjugate spectrum, disc2 < 0): |lam_1 - lam_2|^2 = -disc2, gap = 2*(a-d)^2 + 2*(b+c)^2
+    mirsky_2x2_complex_gap = sp.expand(2 * (frob2 - tr2**2 / 2) - (-disc2))
+    assert sp.expand(mirsky_2x2_complex_gap - (2 * (a - d) ** 2 + 2 * (b + c) ** 2)) == 0
+    # Explicit normal skew-symmetric witness [[0, 1], [-1, 0]]: disc2 = -4 < 0, complex gap = 0 (normal!)
+    skew_subs = {a: sp.Integer(0), b: sp.Integer(1), c: sp.Integer(-1), d: sp.Integer(0)}
+    assert disc2.subs(skew_subs) == -4
+    assert mirsky_2x2_complex_gap.subs(skew_subs) == 0
+
+    # General-N symbolic complex Mirsky-Henrici identity (Theorem 4.2) for N = 2, 3, 4
+    Delta = sp.Symbol("Delta", nonnegative=True)
+    for N in (2, 3, 4):
+        res_n = sp.symbols(f"ar1:{N + 1}", real=True)
+        ims_n = sp.symbols(f"bi1:{N + 1}", real=True)
+        Sr, Si = sum(res_n), sum(ims_n)
+        F_n = Delta + sum(x**2 for x in res_n) + sum(y**2 for y in ims_n)
+        lhs_c = 2 * N * (N * F_n - (Sr**2 + Si**2)) - N**2 * ((res_n[0] - res_n[1]) ** 2 + (ims_n[0] - ims_n[1]) ** 2)
+        rhs_c = (
+            2 * N**2 * Delta
+            + (N * res_n[0] + N * res_n[1] - 2 * Sr) ** 2
+            + (N * ims_n[0] + N * ims_n[1] - 2 * Si) ** 2
+            + 2 * sum((N * res_n[j] - Sr) ** 2 + (N * ims_n[j] - Si) ** 2 for j in range(2, N))
+        )
+        assert sp.expand(lhs_c - rhs_c) == 0
 
     # Non-normal 3x3 Jordan-perturbed matrix test: exact complex Mirsky-Henrici & Bendixson-Hirsch
     M3 = sp.Matrix([
@@ -206,7 +250,8 @@ def verify_mirsky_bendixson_henrici() -> dict[str, Any]:
 
     return {
         "frobenius_HK_split_exact": True,
-        "mirsky_2x2_normal_departure_gap": str(mirsky_2x2_gap),
+        "mirsky_2x2_real_gap": "2*(b - c)**2",
+        "mirsky_2x2_complex_gap": "2*(a - d)**2 + 2*(b + c)**2",
         "M3_henrici_delta": int(henrici_delta),
         "M3_mirsky_rhs": str(mirsky_rhs),
         "M3_bendixson_imag_sq_bound": str(frob_K_M3 / 2),
@@ -240,12 +285,30 @@ def verify_enestrom_kakeya_cauchy_fujiwara() -> dict[str, Any]:
         assert fuj_sum == sp.Integer(2) ** d
         verified_degrees.append(d)
 
-    # Exact crossover family Q_beta(z) = z^4 - beta*z^3 - 1:
-    # R_C(beta) = 1 + max(beta, 1); R_F(beta) = 2*max(beta, (1/2)^(1/4))
-    # Crossover at beta = 1: R_C(1) = 2 = R_F(1); beta = 1/2 -> R_F = 2*(1/2)^(1/4) < 2 = R_C; beta = 2 -> R_C = 3 < 4 = R_F
+    # 4. Scaled Enestrom-Kakeya annulus identity (Theorem 5.1(b)): b_{k+1} - b_k = p^k * q^{d-k-1} * (p*a_{k+1} - q*a_k)
+    p_sym, q_sym, ak_sym, ak1_sym = sp.symbols("p q ak ak1", positive=True)
+    for d_sc in (1, 2, 3, 4):
+        for k_sc in range(d_sc):
+            bk = ak_sym * p_sym**k_sc * q_sym ** (d_sc - k_sc)
+            bk1 = ak1_sym * p_sym ** (k_sc + 1) * q_sym ** (d_sc - k_sc - 1)
+            assert sp.expand((bk1 - bk) - p_sym**k_sc * q_sym ** (d_sc - k_sc - 1) * (p_sym * ak1_sym - q_sym * ak_sym)) == 0
+
+    # 5. Exact crossover family Q_beta(z) = z^4 - beta*z^3 - 1 and 4 explicit Prop 5.3 witnesses:
+    # Parametric positive factorization for beta = p/q > 1:
+    assert sp.expand(16 * p_sym**4 - (q_sym + p_sym) ** 4 - (p_sym - q_sym) * (15 * p_sym**3 + 11 * p_sym**2 * q_sym + 5 * p_sym * q_sym**2 + q_sym**3)) == 0
+    # Crossover at beta = 1: R_C(1)^4 = 16 = R_F(1)^4; beta = 1/2 -> R_F^4 = 8 < 16 = R_C^4; beta = 2 -> R_C = 3 < 4 = R_F
     assert (2 * sp.Rational(1, 2) ** sp.Rational(1, 4)) ** 4 == sp.Integer(8)
-    assert sp.Integer(8) < sp.Integer(2) ** 4  # R_F(1/2) < R_C(1/2)
-    assert sp.Integer(1) + 2 < 2 * sp.Integer(2)  # R_C(2) < R_F(2)
+    assert sp.Integer(8) < sp.Integer(2) ** 4
+    assert sp.Integer(1) + 2 < 2 * sp.Integer(2)
+    # 4 explicit non-dominance witnesses from Proposition 5.3:
+    # z^4 - 32: R_F = 2*(32/2)^(1/4) = 4 < 33 = R_C
+    assert 2 * sp.Integer(16) ** sp.Rational(1, 4) == sp.Integer(4) < sp.Integer(1) + 32
+    # z^2 - z - 8: R_F = 2*max(1, (8/2)^(1/2)) = 4 < 9 = R_C
+    assert 2 * sp.sqrt(sp.Integer(4)) == sp.Integer(4) < sp.Integer(1) + 8
+    # z^4 - 2*z^3: R_C = 3 < 4 = R_F
+    assert sp.Integer(1) + 2 < 2 * sp.Integer(2)
+    # z^2 - 3*z - 1: R_C = 4 < 6 = R_F
+    assert sp.Integer(1) + 3 < 2 * sp.Integer(3)
 
     return {
         "verified_degrees": verified_degrees,
@@ -269,6 +332,13 @@ def verify_companion_and_newton_maclaurin() -> dict[str, Any]:
     ])
     char_C4 = sp.expand((z * sp.eye(4) - C4).det())
     assert char_C4 == z**4 + a3 * z**3 + a2 * z**2 + a1 * z + a0
+    # Verify exact ROW Gershgorin outer reaches of C4 (= column reaches of C4^T):
+    # row 0: |0| + |a0| = |a0|; row 1: |0| + 1 + |a1|; row 2: |0| + 1 + |a2|; row 3: |a3| + 1
+    row_reaches_C4 = [
+        sp.Abs(C4[i, i]) + sum(sp.Abs(C4[i, j]) for j in range(4) if j != i)
+        for i in range(4)
+    ]
+    assert row_reaches_C4 == [sp.Abs(a0), 1 + sp.Abs(a1), 1 + sp.Abs(a2), 1 + sp.Abs(a3)]
 
     # 2. All-N Newton k = 1 and dual k = N - 1 SOS identities for N = 2..6
     verified_N: list[int] = []

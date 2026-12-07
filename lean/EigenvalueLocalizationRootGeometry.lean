@@ -97,6 +97,9 @@ private theorem absInt_mul (a b : Int) : absInt (a * b) = absInt a * absInt b :=
 private theorem absInt_sq (x : Int) : absInt x ^ 2 = x ^ 2 := by
   simp only [absInt]; split <;> grind
 
+private theorem absInt_neg (x : Int) : absInt (-x) = absInt x := by
+  simp only [absInt]; split <;> split <;> omega
+
 private theorem absInt_pos_of_ne_zero {x : Int} (h : x ≠ 0) : 0 < absInt x := by
   simp only [absInt]; split <;> omega
 
@@ -574,7 +577,7 @@ private theorem sum1_split_two (f : Nat → Int) (p q : Nat) (hpq : p ≠ q) :
     SOS deficit identity (cleared by `N^2`):
     `2 * ∑ (N*x_i - S)^2 - N^2 * (x_p - x_q)^2
      = (N*x_p + N*x_q - 2*S)^2 + 2 * ∑_{i ≠ p, q} (N*x_i - S)^2 ≥ 0`,
-    proving `(x_p - x_q)^2 ≤ 2 * N * σ^2` with exact equality iff `x_p + x_q = 2μ` and `x_i = μ` (`i ≠ p, q`). -/
+    proving `(x_p - x_q)^2 ≤ 2 * N * σ^2` with explicit nonnegative SOS slack. -/
 theorem mirsky_two_point_spread_sos_all_N (x : Nat → Int) (N p q : Nat)
     (hp1 : 1 ≤ p) (hpN : p ≤ N) (hq1 : 1 ≤ q) (hqN : q ≤ N) (hpq : p ≠ q) :
     let S := sum1 x N;
@@ -648,7 +651,7 @@ theorem gershgorin_row_dominance_all_N (A : Nat → Nat → Int) (x : Nat → In
     `|lam - A_{p,p}| * |x_p| ≤ R_p * |x_q|`, `|lam - A_{q,q}| * |x_q| ≤ R_q * |x_p|`,
     and whenever `x_q ≠ 0`, `|lam - A_{p,p}| * |lam - A_{q,q}| ≤ R_p * R_q` (while if `x_q = 0` and `x_p ≠ 0`, `lam = A_{p,p}`). -/
 theorem brauer_cassini_two_index_all_N (A : Nat → Nat → Int) (x : Nat → Int) (lam : Int) (N p q : Nat)
-    (hp1 : 1 ≤ p) (hpN : p ≤ N) (hq1 : 1 ≤ q) (hqN : q ≤ N)
+    (hp1 : 1 ≤ p) (hpN : p ≤ N) (hq1 : 1 ≤ q) (hqN : q ≤ N) (hpq : p ≠ q)
     (heig_p : sum1 (fun j => A p j * x j) N = lam * x p)
     (heig_q : sum1 (fun j => A q j * x j) N = lam * x q)
     (hmax_q : ∀ j, 1 ≤ j → j ≤ N → j ≠ p → absInt (x j) ≤ absInt (x q))
@@ -657,6 +660,7 @@ theorem brauer_cassini_two_index_all_N (A : Nat → Nat → Int) (x : Nat → In
     absInt (lam - A q q) * absInt (x q) ≤ deletedRowRadius A N q * absInt (x p) ∧
     (x q ≠ 0 → absInt (lam - A p p) * absInt (lam - A q q) ≤ deletedRowRadius A N p * deletedRowRadius A N q) ∧
     (x p ≠ 0 → x q = 0 → lam = A p p) := by
+  have _hq_ne_p : q ≠ p := Ne.symm hpq
   have hp_bound : absInt (lam - A p p) * absInt (x p) ≤ deletedRowRadius A N p * absInt (x q) := by
     have hsp := sum1_split_one (fun j => A p j * x j) p N hp1 hpN
     have hdiff : (lam - A p p) * x p = sum1 (fun j => if j = p then 0 else A p j * x j) N := by
@@ -738,10 +742,10 @@ theorem brauer_cassini_two_index_all_N (A : Nat → Nat → Int) (x : Nat → In
     Exact Cassini oval pinching bifurcation, axial shrinkage over Gershgorin discs, and union inclusion:
     (i) Midpoint exclusion `0 < c^2 - R^2 ↔ R < c` for `c > 0, R > 0`;
     (ii) Strict axial inner-reach shrinkage `(c^2 - R^2) - (c - R)^2 = 2*R*(c - R) > 0` for `0 < R < c`;
-    (iii) Every Cassini oval point `d₁ * d₂ ≤ R₁ * R₂` (`R₁, R₂ > 0`) lies in the
-          union of Gershgorin discs (`d₁ ≤ R₁ ∨ d₂ ≤ R₂`). -/
+    (iii) Every Cassini oval point `d₁ * d₂ ≤ R₁ * R₂` (`0 ≤ R₁, R₂`, including zero-radius boundary rows)
+          lies in the union of Gershgorin discs (`d₁ ≤ R₁ ∨ d₂ ≤ R₂`). -/
 theorem cassini_oval_pinching_and_shrinkage (c R d₁ d₂ R₁ R₂ : Int)
-    (hc : 0 < c) (hR : 0 < R) (hR₁ : 0 < R₁) (hR₂ : 0 < R₂) :
+    (hc : 0 < c) (hR : 0 < R) (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) :
     (0 < c ^ 2 - R ^ 2 ↔ R < c) ∧
     (c ^ 2 - R ^ 2) - (c - R) ^ 2 = 2 * R * (c - R) ∧
     (R < c → 0 < (c ^ 2 - R ^ 2) - (c - R) ^ 2) ∧
@@ -769,10 +773,8 @@ theorem cassini_oval_pinching_and_shrinkage (c R d₁ d₂ R₁ R₂ : Int)
     · exact Or.inl h1
     · by_cases h2 : d₂ ≤ R₂
       · exact Or.inr h2
-      · have hgt1 : R₁ * R₂ < d₁ * R₂ := by
-          have := Int.mul_pos (by omega : 0 < d₁ - R₁) hR₂
-          have hexp : (d₁ - R₁) * R₂ = d₁ * R₂ - R₁ * R₂ := by grind
-          omega
+      · have hge1 : R₁ * R₂ ≤ d₁ * R₂ :=
+          Int.mul_le_mul_of_nonneg_right (by omega) hR₂
         have hgt2 : d₁ * R₂ < d₁ * d₂ := by
           have := Int.mul_pos (by omega : 0 < d₁) (by omega : 0 < d₂ - R₂)
           have hexp : d₁ * (d₂ - R₂) = d₁ * d₂ - d₁ * R₂ := by grind
@@ -836,12 +838,13 @@ theorem ostrowski_holder_half_disc_all_N (a x : Nat → Int) (N : Nat) (R C : In
 
 /-- **Theorem 11** (`brualdi_three_cycle_lemniscate`):
     Exact Brualdi (1982) 3-cycle lemniscate inclusion inside the union of 3 Gershgorin discs
-    and strict centroid exclusion for an equilateral 3-cycle of side `s > 2*R`:
-    (i) `d₁ * d₂ * d₃ ≤ R₁ * R₂ * R₃ → d₁ ≤ R₁ ∨ d₂ ≤ R₂ ∨ d₃ ≤ R₃` (`R_i > 0`);
+    (valid for all nonnegative radii `R₁, R₂, R₃ ≥ 0`) and strict centroid exclusion for an
+    equilateral 3-cycle of side `s > 2*R`:
+    (i) `d₁ * d₂ * d₃ ≤ R₁ * R₂ * R₃ → d₁ ≤ R₁ ∨ d₂ ≤ R₂ ∨ d₃ ≤ R₃` (`0 ≤ R_i`);
     (ii) For `s > 2*R > 0`, the centroid distance `s / sqrt(3)` satisfies `(s/sqrt(3))^6 > R^6`,
          cleared as `s^6 > 27 * R^6` (since `64 > 27`!). -/
 theorem brualdi_three_cycle_lemniscate (d₁ d₂ d₃ R₁ R₂ R₃ s R : Int)
-    (hR₁ : 0 < R₁) (hR₂ : 0 < R₂) (hR₃ : 0 < R₃) (hR : 0 < R) :
+    (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) (hR₃ : 0 ≤ R₃) (hR : 0 < R) :
     (d₁ * d₂ * d₃ ≤ R₁ * R₂ * R₃ → d₁ ≤ R₁ ∨ d₂ ≤ R₂ ∨ d₃ ≤ R₃) ∧
     (2 * R < s → 27 * R ^ 6 < s ^ 6) := by
   constructor
@@ -853,20 +856,16 @@ theorem brualdi_three_cycle_lemniscate (d₁ d₂ d₃ R₁ R₂ R₃ s R : Int)
       · by_cases h3 : d₃ ≤ R₃
         · exact Or.inr (Or.inr h3)
         · have h12 : R₁ * R₂ < d₁ * d₂ := by
-            have ha : R₁ * R₂ < d₁ * R₂ := by
-              have := Int.mul_pos (by omega : 0 < d₁ - R₁) hR₂
-              have : (d₁ - R₁) * R₂ = d₁ * R₂ - R₁ * R₂ := by grind
-              omega
+            have ha : R₁ * R₂ ≤ d₁ * R₂ :=
+              Int.mul_le_mul_of_nonneg_right (by omega) hR₂
             have hb : d₁ * R₂ < d₁ * d₂ := by
               have := Int.mul_pos (by omega : 0 < d₁) (by omega : 0 < d₂ - R₂)
               have : d₁ * (d₂ - R₂) = d₁ * d₂ - d₁ * R₂ := by grind
               omega
             omega
           have h123 : R₁ * R₂ * R₃ < d₁ * d₂ * d₃ := by
-            have ha : R₁ * R₂ * R₃ < d₁ * d₂ * R₃ := by
-              have := Int.mul_pos (by omega : 0 < d₁ * d₂ - R₁ * R₂) hR₃
-              have : (d₁ * d₂ - R₁ * R₂) * R₃ = d₁ * d₂ * R₃ - R₁ * R₂ * R₃ := by grind
-              omega
+            have ha : R₁ * R₂ * R₃ ≤ d₁ * d₂ * R₃ :=
+              Int.mul_le_mul_of_nonneg_right (by omega) hR₃
             have hb : d₁ * d₂ * R₃ < d₁ * d₂ * d₃ := by
               have hd12 : 0 < d₁ * d₂ := Int.mul_pos (by omega) (by omega)
               have := Int.mul_pos hd12 (by omega : 0 < d₃ - R₃)
@@ -934,11 +933,11 @@ private theorem matSum_swap (f : Nat → Nat → Int) (N : Nat) :
       rw [heq, hadd]
   exact hgen N N
 
-/-- **Theorem 12** (`frobenius_hermitian_skew_split_all_N`):
-    Exact all-`N` orthogonal Frobenius decomposition of an arbitrary `N × N` matrix `A`
+/-- **Theorem 12** (`frobenius_symmetric_skew_split_all_N`):
+    Exact all-`N` orthogonal Frobenius decomposition of an arbitrary real `N × N` matrix `A`
     into symmetric `H = (A + A^T)/2` and skew-symmetric `K = (A - A^T)/2` (cleared by `4`):
     `4 * ||A||_F^2 = ||2H||_F^2 + ||2K||_F^2` and `4 * tr(A^2) = ||2H||_F^2 - ||2K||_F^2`. -/
-theorem frobenius_hermitian_skew_split_all_N (A : Nat → Nat → Int) (N : Nat) :
+theorem frobenius_symmetric_skew_split_all_N (A : Nat → Nat → Int) (N : Nat) :
     4 * matSum (fun i j => A i j ^ 2) N
       = matSum (fun i j => (A i j + A j i) ^ 2) N + matSum (fun i j => (A i j - A j i) ^ 2) N ∧
     4 * matSum (fun i j => A i j * A j i) N
@@ -1006,14 +1005,19 @@ theorem mirsky_henrici_complex_spread_sos_all_N (re im : Nat → Int) (N p q : N
   exact ⟨hid, by omega⟩
 
 /-- **Theorem 14** (`bendixson_skew_frobenius_imag_bound_all_N`):
-    Exact all-`M` conjugate-pair skew-symmetric Frobenius deficit for Bendixson (1902) / Hirsch (1902):
-    if `K = (A - A^T)/2` has conjugate imaginary-part pairs `±i β_j` (`1 ≤ j ≤ M`), then
-    `∑_{j=1}^M 2*β_j^2 - 2*β_k^2 = 2 * ∑_{j ≠ k} β_j^2 ≥ 0`, proving `2*β_k^2 ≤ ||K||_F^2 = (||A||_F^2 - tr(A^2))/2`. -/
-theorem bendixson_skew_frobenius_imag_bound_all_N (β : Nat → Int) (M k : Nat)
-    (hk1 : 1 ≤ k) (hkM : k ≤ M) :
+    Exact all-`M` conjugate-pair sum-extraction deficit coupled with the real skew-Frobenius
+    identity (Theorem 15): for conjugate imaginary-part pairs `±i β_j` (`1 ≤ j ≤ M`) satisfying
+    the Schur-skew bound `2 * ∑_{j=1}^M 2*β_j^2 ≤ ||A||_F^2 - tr(A^2) = 2 * ||K||_F^2`:
+    (i) `∑_{j=1}^M 2*β_j^2 - 2*β_k^2 = 2 * ∑_{j ≠ k} β_j^2 ≥ 0`;
+    (ii) `4 * β_k^2 ≤ ||A||_F^2 - tr(A^2)` (equivalently `2 * β_k^2 ≤ ||K||_F^2`). -/
+theorem bendixson_skew_frobenius_imag_bound_all_N (A : Nat → Nat → Int) (β : Nat → Int) (N M k : Nat)
+    (hk1 : 1 ≤ k) (hkM : k ≤ M)
+    (hSchur : 2 * sum1 (fun j => 2 * β j ^ 2) M
+      ≤ matSum (fun i j => A i j ^ 2) N - matSum (fun i j => A i j * A j i) N) :
     sum1 (fun j => 2 * β j ^ 2) M - 2 * β k ^ 2
       = 2 * sum1 (fun j => if j = k then 0 else β j ^ 2) M ∧
-    2 * β k ^ 2 ≤ sum1 (fun j => 2 * β j ^ 2) M := by
+    2 * β k ^ 2 ≤ sum1 (fun j => 2 * β j ^ 2) M ∧
+    4 * β k ^ 2 ≤ matSum (fun i j => A i j ^ 2) N - matSum (fun i j => A i j * A j i) N := by
   have hsp := sum1_split_one (fun j => 2 * β j ^ 2) k M hk1 hkM
   have hfac : sum1 (fun j => if j = k then 0 else 2 * β j ^ 2) M
       = 2 * sum1 (fun j => if j = k then 0 else β j ^ 2) M := by
@@ -1023,17 +1027,17 @@ theorem bendixson_skew_frobenius_imag_bound_all_N (β : Nat → Int) (M k : Nat)
       = 2 * sum1 (fun j => if j = k then 0 else β j ^ 2) M := by omega
   have hnn : 0 ≤ sum1 (fun j => if j = k then 0 else β j ^ 2) M :=
     sum1_nonneg M (fun j _ _ => by split <;> first | exact Int.le_refl 0 | exact sq_nonneg_int _)
-  exact ⟨hid, by omega⟩
+  exact ⟨hid, by omega, by omega⟩
 
-/-- **Theorem 15** (`schur_normal_departure_nonneg_all_N`):
-    Exact all-`N` Frobenius-vs-`tr(A^2)` deficit identity for arbitrary `N × N` real matrices:
-    `2 * (||A||_F^2 - tr(A^2)) = ∑_{i,j} (A_{i,j} - A_{j,i})^2 ≥ 0`,
-    proving `tr(A^2) ≤ ||A||_F^2` with equality iff `A` is symmetric (`A_{i,j} = A_{j,i}`). -/
-theorem schur_normal_departure_nonneg_all_N (A : Nat → Nat → Int) (N : Nat) :
+/-- **Theorem 15** (`schur_symmetry_departure_nonneg_all_N`):
+    Exact all-`N` real Frobenius-vs-`tr(A^2)` symmetry-departure deficit identity:
+    `2 * (||A||_F^2 - tr(A^2)) = ∑_{i,j} (A_{i,j} - A_{j,i})^2 = 4 * ||K||_F^2 ≥ 0`,
+    proving `tr(A^2) ≤ ||A||_F^2` for real matrices with equality iff `A` is symmetric. -/
+theorem schur_symmetry_departure_nonneg_all_N (A : Nat → Nat → Int) (N : Nat) :
     2 * (matSum (fun i j => A i j ^ 2) N - matSum (fun i j => A i j * A j i) N)
       = matSum (fun i j => (A i j - A j i) ^ 2) N ∧
     matSum (fun i j => A i j * A j i) N ≤ matSum (fun i j => A i j ^ 2) N := by
-  have hsplit := frobenius_hermitian_skew_split_all_N A N
+  have hsplit := frobenius_symmetric_skew_split_all_N A N
   have hid : 2 * (matSum (fun i j => A i j ^ 2) N - matSum (fun i j => A i j * A j i) N)
       = matSum (fun i j => (A i j - A j i) ^ 2) N := by omega
   have hnn : 0 ≤ matSum (fun i j => (A i j - A j i) ^ 2) N :=
@@ -1041,16 +1045,29 @@ theorem schur_normal_departure_nonneg_all_N (A : Nat → Nat → Int) (N : Nat) 
   exact ⟨hid, by omega⟩
 
 /-- **Theorem 16** (`mirsky_two_by_two_exact_spread`):
-    Exact `2 × 2` Mirsky-Henrici spread identity for `A = [[a, b], [c, d]]`:
-    `2*(a^2 + b^2 + c^2 + d^2) - (a + d)^2 - ((a - d)^2 + 4*b*c) = 2*(b - c)^2 ≥ 0`,
-    where `b - c` measures the exact `2 × 2` departure from symmetry/normality. -/
+    Exact two-regime `2 × 2` Mirsky-Henrici spread identities for real `A = [[a, b], [c, d]]`
+    with discriminant `D = (a - d)^2 + 4*b*c = (λ₁ - λ₂)^2`:
+    (i) Real-spectrum regime (`D ≥ 0`, `|λ₁ - λ₂|^2 = D`):
+        `2*(||A||_F^2 - (tr A)^2/2) - D = 2*(b - c)^2 = 2*Δ(A) = 4*||K||_F^2 ≥ 0`;
+    (ii) Complex-conjugate regime (`D < 0`, `|λ₁ - λ₂|^2 = -D`):
+        `2*(||A||_F^2 - (tr A)^2/2) - (-D) = 2*(a - d)^2 + 2*(b + c)^2 = 2*Δ(A) ≥ 0`
+        (vanishing iff `a = d ∧ b = -c`, i.e., `A` is normal, e.g. `[[0, 1], [-1, 0]]`). -/
 theorem mirsky_two_by_two_exact_spread (a b c d : Int) :
-    2 * (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) - (a + d) ^ 2 - ((a - d) ^ 2 + 4 * b * c) = 2 * (b - c) ^ 2 ∧
-    (a - d) ^ 2 + 4 * b * c ≤ 2 * (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) - (a + d) ^ 2 := by
-  have hsq : 0 ≤ (b - c) ^ 2 := sq_nonneg_int _
-  have hid : 2 * (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) - (a + d) ^ 2 - ((a - d) ^ 2 + 4 * b * c)
+    let F2 := 2 * (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) - (a + d) ^ 2;
+    let D := (a - d) ^ 2 + 4 * b * c;
+    F2 - D = 2 * (b - c) ^ 2 ∧
+    D ≤ F2 ∧
+    F2 - (-D) = 2 * (a - d) ^ 2 + 2 * (b + c) ^ 2 ∧
+    (-D) ≤ F2 := by
+  dsimp only
+  have hsq1 : 0 ≤ (b - c) ^ 2 := sq_nonneg_int _
+  have hsq2 : 0 ≤ (a - d) ^ 2 := sq_nonneg_int _
+  have hsq3 : 0 ≤ (b + c) ^ 2 := sq_nonneg_int _
+  have hid1 : 2 * (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) - (a + d) ^ 2 - ((a - d) ^ 2 + 4 * b * c)
       = 2 * (b - c) ^ 2 := by grind
-  exact ⟨hid, by omega⟩
+  have hid2 : 2 * (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) - (a + d) ^ 2 - (-((a - d) ^ 2 + 4 * b * c))
+      = 2 * (a - d) ^ 2 + 2 * (b + c) ^ 2 := by grind
+  exact ⟨hid1, by omega, hid2, by omega⟩
 
 -- ============================================================================
 -- SECTION 5: Enestrom-Kakeya, Cauchy & Fujiwara Polynomial Zero-Radius Deficits
@@ -1150,7 +1167,7 @@ theorem enestrom_kakeya_scaled_annulus (a : Nat → Int) (p q : Int) (d : Nat)
   grind
 
 /-- **Theorem 19** (`cauchy_geometric_radius_deficit_all_d`):
-    Exact all-degree `d ≥ 1` Cauchy (1829) root-radius geometric-series deficit identity:
+    Exact all-degree `d : Nat` Cauchy (1829) root-radius geometric-series deficit identity:
     for `M > 0`, `R_C = 1 + M`, and any coefficients `|a_k| ≤ M` (`0 ≤ k < d`),
     (i) `M * sum0 (fun k => R_C ^ k) d = R_C ^ d - 1`, so `R_C ^ d - M * sum0 (R_C ^ k) = 1 > 0`
         (and cleared by `M = R_C - 1`: `(R_C - 1)*R_C^d - M*(R_C^d - 1) = M > 0`);
@@ -1211,56 +1228,209 @@ theorem fujiwara_binary_telescoping_all_d :
     have hpow : (2 : Int) ^ (r + 2) = 2 * (2 : Int) ^ (r + 1) := by grind
     rw [hpow]; omega
 
-/-- Cauchy root radius `1 + max(|b|, |c|)` for quadratic `z^2 + b*z + c`. -/
-def cauchyQuadRadius (b c : Int) : Int :=
-  1 + if absInt b ≤ absInt c then absInt c else absInt b
+/-- Cleared Cauchy radius numerator `q * R_C(p/q) = q + max(p, q)` for `Q_β(z) = z^4 - β z^3 - 1` (`β = p/q ≥ 0`). -/
+def cauchyQBetaNum (p q : Int) : Int :=
+  q + if p ≤ q then q else p
 
-/-- **Theorem 21** (`cauchy_vs_fujiwara_crossover`):
-    Exact crossover witnesses proving neither Cauchy's bound `R_C` nor Fujiwara's bound `R_F`
-    dominates the other globally:
-    (i) Low-degree concentration `z^4 - 32`: `R_F = 4 < 33 = R_C`;
-    (ii) High-degree concentration `z^4 - 2*z^3`: `R_C = 3 < 4 = R_F`;
-    (iii) Quadratic `z^2 - z - 8` (`b = -1, c = -8`): `R_F^2 = 16 < 81 = R_C^2`, whereas
-          for `z^2 - 3*z - 1` (`b = -3, c = -1`): `R_C = 4 < 6 = R_F`. -/
-theorem cauchy_vs_fujiwara_crossover :
-    (4 : Int) < 1 + 32 ∧
-    (1 : Int) + 2 < 2 * 2 ∧
-    (4 : Int) < cauchyQuadRadius (-1) (-8) ∧
-    cauchyQuadRadius (-3) (-1) < 2 * 3 := by
-  decide
+/-- Cleared fourth-power Fujiwara bound `q^4 * R_F(p/q)^4 = max(16 * p^4, 8 * q^4)` for `Q_β(z) = z^4 - β z^3 - 1`. -/
+def fujiwaraQBetaPow4Num (p q : Int) : Int :=
+  if 16 * p ^ 4 ≤ 8 * q ^ 4 then 8 * q ^ 4 else 16 * p ^ 4
+
+/-- **Theorem 21** (`cauchy_vs_fujiwara_qbeta_crossover`):
+    Exact parametric crossover theorem for `Q_β(z) = z^4 - β z^3 - 1` across ALL nonnegative
+    rational parameters `β = p / q` (`0 ≤ p`, `0 < q`), cleared by `q^4`:
+    (i) Fujiwara strictly wins on `[0, 1)`: `p < q → q^4 * R_F^4 < (q * R_C)^4`;
+    (ii) Exact crossover at `β* = 1`: `p = q → q^4 * R_F^4 = (q * R_C)^4 = 16 * q^4`;
+    (iii) Cauchy strictly wins on `(1, ∞)`: `q < p → (q * R_C)^4 < q^4 * R_F^4`,
+          via the exact positive factorization
+          `16*p^4 - (q + p)^4 = (p - q)*(15*p^3 + 11*p^2*q + 5*p*q^2 + q^3) > 0`. -/
+theorem cauchy_vs_fujiwara_qbeta_crossover (p q : Int) (hp : 0 ≤ p) (hq : 0 < q) :
+    (p < q → fujiwaraQBetaPow4Num p q < cauchyQBetaNum p q ^ 4) ∧
+    (p = q → fujiwaraQBetaPow4Num p q = cauchyQBetaNum p q ^ 4) ∧
+    (q < p → cauchyQBetaNum p q ^ 4 < fujiwaraQBetaPow4Num p q) := by
+  have hq4 : 0 < q ^ 4 := pos_pow_int q hq 4
+  refine ⟨?_, ?_, ?_⟩
+  · intro hlt
+    have hple : p ≤ q := by omega
+    have hc : cauchyQBetaNum p q ^ 4 = 16 * q ^ 4 := by
+      simp only [cauchyQBetaNum, hple, ↓reduceIte]; grind
+    have hp4_lt : p ^ 4 < q ^ 4 := by
+      have hp2_le : p ^ 2 ≤ q ^ 2 := by
+        have hfac : q ^ 2 - p ^ 2 = (q - p) * (q + p) := by grind
+        have hpos : 0 < (q - p) * (q + p) := Int.mul_pos (by omega) (by omega)
+        omega
+      have hp2_nn : 0 ≤ p ^ 2 := sq_nonneg_int p
+      have hq2_pos : 0 < q ^ 2 := pos_pow_int q hq 2
+      have hfac2 : q ^ 4 - p ^ 4 = (q ^ 2 - p ^ 2) * (q ^ 2 + p ^ 2) := by grind
+      have hq2_gt : p ^ 2 < q ^ 2 := by
+        have hfac : q ^ 2 - p ^ 2 = (q - p) * (q + p) := by grind
+        have hpos : 0 < (q - p) * (q + p) := Int.mul_pos (by omega) (by omega)
+        omega
+      have hpos2 : 0 < (q ^ 2 - p ^ 2) * (q ^ 2 + p ^ 2) := Int.mul_pos (by omega) (by omega)
+      omega
+    simp only [fujiwaraQBetaPow4Num]
+    split <;> omega
+  · intro heq
+    subst heq
+    have hle : p ≤ p := Int.le_refl p
+    have hnot : ¬(16 * p ^ 4 ≤ 8 * p ^ 4) := by omega
+    simp only [cauchyQBetaNum, fujiwaraQBetaPow4Num, hle, hnot, ↓reduceIte]
+    grind
+  · intro hgt
+    have hnot_le : ¬(p ≤ q) := by omega
+    have hc : cauchyQBetaNum p q = q + p := by
+      simp only [cauchyQBetaNum, hnot_le, ↓reduceIte]
+    have hp_pos : 0 < p := by omega
+    have hp2 : 0 < p ^ 2 := pos_pow_int p hp_pos 2
+    have hp3 : 0 < p ^ 3 := pos_pow_int p hp_pos 3
+    have hq2 : 0 < q ^ 2 := pos_pow_int q hq 2
+    have hq3 : 0 < q ^ 3 := pos_pow_int q hq 3
+    have hfac : 16 * p ^ 4 - (q + p) ^ 4
+        = (p - q) * (15 * p ^ 3 + 11 * p ^ 2 * q + 5 * p * q ^ 2 + q ^ 3) := by grind
+    have hpoly_pos : 0 < 15 * p ^ 3 + 11 * p ^ 2 * q + 5 * p * q ^ 2 + q ^ 3 := by
+      have ht1 : 0 < p ^ 2 * q := Int.mul_pos hp2 hq
+      have ht2 : 0 < p * q ^ 2 := Int.mul_pos hp_pos hq2
+      have ha1 : 11 * p ^ 2 * q = 11 * (p ^ 2 * q) := by grind
+      have ha2 : 5 * p * q ^ 2 = 5 * (p * q ^ 2) := by grind
+      omega
+    have hdiff_pos : 0 < 16 * p ^ 4 - (q + p) ^ 4 := by
+      rw [hfac]; exact Int.mul_pos (by omega) hpoly_pos
+    have hnot_f : ¬(16 * p ^ 4 ≤ 8 * q ^ 4) := by
+      have hp4_gt : q ^ 4 < p ^ 4 := by
+        have hq2_lt : q ^ 2 < p ^ 2 := by
+          have hf : p ^ 2 - q ^ 2 = (p - q) * (p + q) := by grind
+          have hpos : 0 < (p - q) * (p + q) := Int.mul_pos (by omega) (by omega)
+          omega
+        have hf2 : p ^ 4 - q ^ 4 = (p ^ 2 - q ^ 2) * (p ^ 2 + q ^ 2) := by grind
+        have hpos2 : 0 < (p ^ 2 - q ^ 2) * (p ^ 2 + q ^ 2) := Int.mul_pos (by omega) (by omega)
+        omega
+      omega
+    simp only [fujiwaraQBetaPow4Num, hnot_f, ↓reduceIte, hc]
+    omega
 
 -- ============================================================================
 -- SECTION 6: Companion-Matrix Bridge & Universal Newton-Maclaurin
 -- Elementary Symmetric Log-Concavity SOS Deficits (Theorems 22-26)
 -- ============================================================================
 
-/-- Column Geršgorin radius of the Frobenius companion matrix `C_P` for column `j ∈ {1,...,d}`
-    of monic polynomial `z^d + a_{d-1} z^{d-1} + ... + a_0`:
-    column 1 has center `0` and radius `|a_0|`, columns `2..d-1` have center `0` and radius `1 + |a_{j-1}|`,
-    and column `d` has center `-a_{d-1}` and radius `1` (giving outer reach `|a_{d-1}| + 1`). -/
-def companionColReach (a : Nat → Int) (d j : Nat) : Int :=
-  if j = 1 then absInt (a 0)
-  else if j ≤ d then 1 + absInt (a (j - 1))
+/-- Frobenius companion matrix `C_P` (1-indexed) for monic polynomial `z^d + a_{d-1} z^{d-1} + ... + a_0`:
+    subdiagonal `1`s at `(i, j) = (j + 1, j)` (`1 ≤ j < d`), last column `-a_{i-1}` at `j = d`, and `0` elsewhere. -/
+def companionMat (a : Nat → Int) (d i j : Nat) : Int :=
+  if j = d then -a (i - 1)
+  else if i = j + 1 then 1
   else 0
 
 /-- **Theorem 22** (`companion_matrix_gershgorin_cauchy_bridge`):
-    Exact companion-matrix localization bridge: for any degree `d ≥ 1` and coefficients
-    `|a_k| ≤ M` (`0 ≤ k < d`), every column Geršgorin outer reach of the Frobenius companion
-    matrix `C_P` is bounded by Cauchy's radius `1 + M`, with exact nonnegative slack
-    `1 + M - companionColReach a d j ≥ 0` (and strict slack `≥ 1` on column 1!). -/
-theorem companion_matrix_gershgorin_cauchy_bridge (a : Nat → Int) (M : Int) (d j : Nat)
-    (hj1 : 1 ≤ j) (hjd : j ≤ d) (hb : ∀ k, k < d → absInt (a k) ≤ M) :
-    companionColReach a d j ≤ 1 + M ∧
-    (j = 1 → companionColReach a d 1 + 1 ≤ 1 + M) := by
-  constructor
-  · simp only [companionColReach]
-    by_cases h1 : j = 1
+    Exact Frobenius companion-matrix ROW Geršgorin-to-Cauchy localization bridge for ALL degrees
+    `d ≥ 1` (including `d = 1`, where the sole entry is `-a_0` with deleted row radius `0`):
+    for every row `i ∈ {1,...,d}` of `C_P` (equivalently column `i` of `C_P^T`),
+    (i) exact outer row Geršgorin reach:
+        `|C_P(i,i)| + R_i(C_P) = (if i = 1 then |a_0| else 1 + |a_{i-1}|)`;
+    (ii) whenever `|a_k| ≤ M` (`0 ≤ k < d`), `|C_P(i,i)| + R_i(C_P) ≤ 1 + M`, with strict
+         unit slack `|C_P(1,1)| + R_1(C_P) + 1 ≤ 1 + M` on row `1`. -/
+theorem companion_matrix_gershgorin_cauchy_bridge (a : Nat → Int) (M : Int) (d i : Nat)
+    (hi1 : 1 ≤ i) (hid : i ≤ d) (hb : ∀ k, k < d → absInt (a k) ≤ M) :
+    let reach := absInt (companionMat a d i i) + deletedRowRadius (companionMat a d) d i;
+    reach = (if i = 1 then absInt (a 0) else 1 + absInt (a (i - 1))) ∧
+    reach ≤ 1 + M ∧
+    (i = 1 → reach + 1 ≤ 1 + M) := by
+  dsimp only
+  have hreach : absInt (companionMat a d i i) + deletedRowRadius (companionMat a d) d i
+      = (if i = 1 then absInt (a 0) else 1 + absInt (a (i - 1))) := by
+    by_cases hi_eq1 : i = 1
+    · subst hi_eq1
+      simp only [↓reduceIte, deletedRowRadius]
+      by_cases hd1 : d = 1
+      · subst hd1
+        have h1 : companionMat a 1 1 1 = -a 0 := by unfold companionMat; simp
+        simp only [h1, sum1, ↓reduceIte, absInt_neg]
+        omega
+      · have hdiag : companionMat a d 1 1 = 0 := by
+          unfold companionMat
+          split <;> first | omega | (split <;> first | omega | rfl)
+        have hsp := sum1_split_one (fun j => if j = 1 then 0 else absInt (companionMat a d 1 j)) d d (by omega) (Nat.le_refl d)
+        have hlast : (if d = 1 then (0 : Int) else absInt (companionMat a d 1 d)) = absInt (a 0) := by
+          have hc : companionMat a d 1 d = -a 0 := by unfold companionMat; simp
+          simp only [hd1, ↓reduceIte, hc, absInt_neg]
+        have hrest : sum1 (fun j => if j = d then 0 else if j = 1 then 0 else absInt (companionMat a d 1 j)) d = 0 := by
+          calc sum1 (fun j => if j = d then 0 else if j = 1 then 0 else absInt (companionMat a d 1 j)) d
+              = sum1 (fun _ => (0 : Int)) d := sum1_congr d (fun j hj1 hjd => by
+                by_cases hjd_eq : j = d
+                · simp only [hjd_eq, ↓reduceIte]
+                · by_cases hj_eq1 : j = 1
+                  · simp [hj_eq1]
+                  · have hc : companionMat a d 1 j = 0 := by
+                      unfold companionMat
+                      split <;> first | omega | (split <;> first | omega | rfl)
+                    simp [hjd_eq, hj_eq1, hc, absInt])
+            _ = 0 := sum1_zero d
+        rw [hdiag, hsp, hlast, hrest]
+        simp [absInt]
+    · simp only [hi_eq1, ↓reduceIte, deletedRowRadius]
+      by_cases hid_eq : i = d
+      · subst hid_eq
+        have hdiag : absInt (companionMat a i i i) = absInt (a (i - 1)) := by
+          have hc : companionMat a i i i = -a (i - 1) := by unfold companionMat; simp
+          rw [hc, absInt_neg]
+        have hsp := sum1_split_one (fun j => if j = i then 0 else absInt (companionMat a i i j)) (i - 1) i (by omega) (by omega)
+        have hsub_term : (if i - 1 = i then (0 : Int) else absInt (companionMat a i i (i - 1))) = 1 := by
+          have hne : i - 1 ≠ i := by omega
+          have hc : companionMat a i i (i - 1) = 1 := by
+            unfold companionMat
+            split <;> first | omega | (split <;> first | rfl | omega)
+          simp [hne, hc, absInt]
+        have hrest : sum1 (fun j => if j = i - 1 then 0 else if j = i then 0 else absInt (companionMat a i i j)) i = 0 := by
+          calc sum1 (fun j => if j = i - 1 then 0 else if j = i then 0 else absInt (companionMat a i i j)) i
+              = sum1 (fun _ => (0 : Int)) i := sum1_congr i (fun j hj1 hji => by
+                by_cases h1 : j = i - 1
+                · simp only [h1, ↓reduceIte]
+                · by_cases h2 : j = i
+                  · simp [h2]
+                  · have hc : companionMat a i i j = 0 := by
+                      unfold companionMat
+                      split <;> first | omega | (split <;> first | omega | rfl)
+                    simp [h1, h2, hc, absInt])
+            _ = 0 := sum1_zero i
+        rw [hdiag, hsp, hsub_term, hrest]; omega
+      · have hdiag : companionMat a d i i = 0 := by
+          unfold companionMat
+          split <;> first | omega | (split <;> first | omega | rfl)
+        have hsp := sum1_split_two (fun j => if j = i then 0 else absInt (companionMat a d i j))
+            (i - 1) d (by omega) d (by omega) (by omega) (by omega) (Nat.le_refl d)
+        have hsub_term : (if i - 1 = i then (0 : Int) else absInt (companionMat a d i (i - 1))) = 1 := by
+          have hne1 : i - 1 ≠ i := by omega
+          have hc : companionMat a d i (i - 1) = 1 := by
+            unfold companionMat
+            split <;> first | omega | (split <;> first | rfl | omega)
+          simp [hne1, hc, absInt]
+        have hlast_term : (if d = i then (0 : Int) else absInt (companionMat a d i d)) = absInt (a (i - 1)) := by
+          have hne : d ≠ i := by omega
+          have hc : companionMat a d i d = -a (i - 1) := by unfold companionMat; simp
+          simp only [hne, ↓reduceIte, hc, absInt_neg]
+        have hrest : sum1 (fun j => if j = i - 1 ∨ j = d then 0 else if j = i then 0 else absInt (companionMat a d i j)) d = 0 := by
+          calc sum1 (fun j => if j = i - 1 ∨ j = d then 0 else if j = i then 0 else absInt (companionMat a d i j)) d
+              = sum1 (fun _ => (0 : Int)) d := sum1_congr d (fun j hj1 hjd => by
+                by_cases h1 : j = i - 1 ∨ j = d
+                · simp only [h1, ↓reduceIte]
+                · by_cases h2 : j = i
+                  · simp [h2]
+                  · have hc : companionMat a d i j = 0 := by
+                      unfold companionMat
+                      split <;> first | omega | (split <;> first | omega | rfl)
+                    simp [h1, h2, hc, absInt])
+            _ = 0 := sum1_zero d
+        rw [hdiag, hsp, hsub_term, hlast_term, hrest]
+        simp [absInt]
+  refine ⟨hreach, ?_, ?_⟩
+  · rw [hreach]
+    by_cases h1 : i = 1
     · simp only [h1, ↓reduceIte]
       have := hb 0 (by omega); omega
-    · simp only [h1, hjd, ↓reduceIte]
-      have := hb (j - 1) (by omega); omega
-  · intro _
-    simp only [companionColReach, ↓reduceIte]
+    · simp only [h1, ↓reduceIte]
+      have := hb (i - 1) (by omega); omega
+  · intro h1
+    rw [hreach]
+    simp only [h1, ↓reduceIte]
     have := hb 0 (by omega); omega
 
 /-- **Theorem 23** (`newton_maclaurin_k1_sos_all_N`):

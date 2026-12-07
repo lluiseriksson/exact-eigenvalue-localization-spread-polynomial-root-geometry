@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=2.2cm]{geometry}
+\usepackage[margin=2.15cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,array,tabularx}
 \usepackage{xcolor}
@@ -61,7 +61,7 @@ Companion-Matrix Newton--Maclaurin Log-Concavity}}
 \maketitle
 
 \begin{abstract}
-Classical eigenvalue localization, matrix spread estimation, and polynomial zero-radius bounds are traditionally presented across separate analytical frameworks---variational Rayleigh quotients, diagonal dominance arguments, Schur triangularization, Rouch\'e-type complex modulus estimates, and Rolle-derivative inductions---which typically conceal the exact algebraic slack separating each inequality from equality. We present a unified, division-free algebraic theory that equips five foundational pillars of spectral localization and polynomial root geometry with exact sum-of-squares (SOS), cleared-denominator, and telescoping deficit identities, together with a complete standalone formalization of 26 public theorems in Lean~4.36.0 (zero external dependencies, \code{-DwarningAsError=true}, zero \code{sorry}, core axioms only) and an AST-audited zero-floating-point SymPy verification suite. Specifically: (1)~for every $N \ge 2$, we prove exact integer SOS deficits for the outer Laguerre--Samuelson bound (with a full biconditional equality characterization), the Bhatia--Davis variance envelope, the inner Wolkowicz--Styan upper and lower trace bounds, and Mirsky's two-point real spread inequality; (2)~we formalize exact all-$N$ Ger\v{s}gorin disc and Brauer--Cassini oval localization (including degenerate boundary cases), the exact Cassini-vs-Ger\v{s}gorin axial shrinkage gap $2R(c-R)$, Ostrowski's $\alpha=1/2$ weighted Cauchy--Schwarz balance with strict AM--GM gap $(R-C)^2$, and Brualdi's 3-cycle lemniscate inclusion and equilateral centroid exclusion factor $64/27$; (3)~for arbitrary $N\times N$ matrices, we derive the orthogonal Frobenius Hermitian/skew-Hermitian decomposition, the complex Mirsky--Henrici spread deficit carrying the explicit squared departure from normality $\Delta \ge 0$, the Bendixson--Hirsch skew-Frobenius imaginary-part bound, Schur's $\tr(A^2) \le \Fnorm{A}^2$ deficit, and the exact $2\times 2$ gap $2(b-c)^2$; (4)~for every polynomial degree $d \ge 1$, we establish exact telescoping deficits for Enestr\"om--Kakeya (with cleared scaled annulus monotonicity), Cauchy's geometric radius, and Fujiwara's binary identity $\sum_{k=1}^{d-1} 2^{d-k}+2=2^d$, alongside the exact Cauchy-vs-Fujiwara crossover family $Q_\beta(z)=z^4-\beta z^3-1$ at $\beta^*=1$ ($R_C(1)=R_F(1)=2$); and (5)~bridging polynomials to companion matrices, we prove the column Ger\v{s}gorin-to-Cauchy slack law and exact division-free Newton--Maclaurin log-concavity SOS identities valid over \emph{all} real roots (positive, zero, or negative), culminating in an explicit 15-square SOS identity for the quartic ($N=4$) interior inequality $8e_2^2 - 18e_1 e_3 \ge 0$.
+Classical eigenvalue localization, matrix spread estimation, and polynomial zero-radius bounds are traditionally presented across separate analytical frameworks---variational Rayleigh quotients, diagonal dominance arguments, Schur triangularization, Rouch\'e-type complex modulus estimates, and Rolle-derivative inductions---which typically conceal the exact algebraic slack separating each inequality from equality. We present a unified, division-free algebraic theory that equips five foundational pillars of spectral localization and polynomial root geometry with exact sum-of-squares (SOS), cleared-denominator, and telescoping deficit identities, together with a complete standalone formalization of 26 public theorems in Lean~4.36.0 (zero external dependencies, \code{-DwarningAsError=true}, zero \code{sorry}, core axioms only) and an AST-audited zero-floating-point SymPy and \code{pytest} verification suite. Specifically: (1)~for every $N \ge 2$, we prove exact integer SOS deficits for the outer Laguerre--Samuelson bound (with a full biconditional equality characterization), the Bhatia--Davis variance envelope, the inner Wolkowicz--Styan upper and lower trace bounds, and Mirsky's two-point real spread inequality; (2)~we formalize exact all-$N$ integer Ger\v{s}gorin disc and Brauer--Cassini oval localization (including degenerate boundary cases), the exact Cassini-vs-Ger\v{s}gorin axial shrinkage gap $2R(c-R)$, Ostrowski's $\alpha=1/2$ weighted Cauchy--Schwarz balance with strict AM--GM gap $(R-C)^2$, and Brualdi's 3-cycle lemniscate inclusion (for all nonnegative radii) with equilateral centroid exclusion factor $64/27$; (3)~for arbitrary real $N\times N$ matrices, we derive the orthogonal Frobenius symmetric/skew-symmetric decomposition, Schur's real symmetry-departure deficit $2(\Fnorm{A}^2 - \tr(A^2)) = 4\Fnorm{K}^2$, the Bendixson--Hirsch skew-Frobenius imaginary-part bound, and the exact two-regime $2\times 2$ Mirsky--Henrici spread gaps ($2(b-c)^2$ for real spectra and $2(a-d)^2 + 2(b+c)^2$ for complex-conjugate spectra), alongside the general-$N$ complex Mirsky--Henrici spread deficit carrying Henrici's squared departure from normality $\Delta \ge 0$; (4)~for every polynomial degree $d \ge 1$, we establish exact telescoping deficits for Enestr\"om--Kakeya (with cleared scaled annulus monotonicity for positive coefficients), Cauchy's geometric radius, and Fujiwara's binary identity $\sum_{k=1}^{d-1} 2^{d-k}+2=2^d$, plus a parametric rational crossover theorem for $Q_\beta(z)=z^4-\beta z^3-1$ intersecting sharply at $\beta^*=1$ ($R_C(1)=R_F(1)=2$); and (5)~bridging polynomials to companion matrices, we formally prove the row Ger\v{s}gorin-to-Cauchy slack law of the Frobenius companion matrix $C_P$ (equivalently column reaches of $C_P^T$) and exact division-free Newton--Maclaurin log-concavity SOS identities valid over \emph{all} real roots (positive, zero, or negative), culminating in an explicit 15-square SOS identity for the quartic ($N=4$) interior inequality $8e_2^2 - 18e_1 e_3 \ge 0$.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -81,7 +81,7 @@ Despite their close conceptual kinship, classical proofs of these results rely o
 In this work we establish a coherent family of exact, division-free algebraic deficit identities spanning all five clusters above, accompanied by two independent, reproducible verification layers:
 \begin{itemize}
   \item \textbf{Exact SOS, cleared-denominator, and telescoping deficits (Sections~\ref{sec:traces}--\ref{sec:newton}):} We replace every classical inequality with an exact polynomial identity whose right-hand side is manifestly nonnegative---a finite sum of squares, a product of nonnegative gaps, or a positive telescoping sum. Highlights include the cleared inner Wolkowicz--Styan identities (Theorems~\ref{thm:ws-upper}--\ref{thm:ws-lower}), the complex Mirsky--Henrici normal-departure spread identity (Theorem~\ref{thm:mirsky-henrici}), the all-degree Enestr\"om--Kakeya telescoping deficit (Theorem~\ref{thm:enestrom-kakeya}), the exact Cauchy-vs-Fujiwara crossover family $Q_\beta(z) = z^4 - \beta z^3 - 1$ (Proposition~\ref{prop:qbeta}), and a completely division-free \emph{15-square SOS identity} for the interior quartic Newton--Maclaurin inequality $8e_2^2 - 18e_1 e_3 \ge 0$ valid for all real roots of arbitrary sign (Theorem~\ref{thm:nm-quartic}).
-  \item \textbf{Zero-dependency Lean~4.36.0 formalization and exact zero-float symbolic suite (Section~\ref{sec:verification}):} All 26 main algebraic theorems are formally verified in a single standalone module \code{EigenvalueLocalizationRootGeometry.lean} built under Lean~\code{4.36.0} with \code{-DwarningAsError=true}, zero external libraries (no Mathlib), zero \code{sorry}, and an explicit 1:1 \texttt{\#print axioms} audit in \code{AuditAxioms.lean}. Every symbolic identity and concrete matrix/polynomial witness is independently cross-checked by an AST-audited zero-floating-point SymPy script (\code{verify_zero_float.py}) and a 6-module \code{pytest} suite, while Figure~\ref{fig:localization} is rendered from a strictly separated 35-digit \code{mpmath} coordinate generator (\code{compute_fig1_coords.py}).
+  \item \textbf{Zero-dependency Lean~4.36.0 formalization and exact zero-float symbolic suite (Section~\ref{sec:verification}):} All 26 main algebraic theorems are formally verified in a single standalone module \code{EigenvalueLocalizationRootGeometry.lean} built under Lean~\code{4.36.0} with \code{-DwarningAsError=true}, zero external libraries (no Mathlib), zero \code{sorry}, and an explicit 1:1 \texttt{\#print axioms} audit in \code{AuditAxioms.lean}. Every symbolic identity and concrete matrix/polynomial witness is independently cross-checked by an AST-audited zero-floating-point SymPy script (\code{verify_zero_float.py}) and a 6-test AST-audited \code{pytest} suite (\code{tests/test_localization_geometry.py}), while Figure~\ref{fig:localization} is rendered from a strictly separated 35-digit \code{mpmath} coordinate generator (\code{compute_fig1_coords.py}).
 \end{itemize}
 
 \section{Sharp Laguerre--Samuelson--Wolkowicz--Styan Trace Deficits}\label{sec:traces}
@@ -178,7 +178,7 @@ Let $A$ be an $N \times N$ matrix, $\lambda$ an eigenvalue, and $x \neq 0$ an ei
   \begin{equation}\label{eq:gershgorin}
     |\lambda - a_{pp}| \le R_p(A).
   \end{equation}
-  \item[(b)] \emph{(Brauer--Cassini)} If, in addition, $q \in \{1,\dots,N\} \setminus \{p\}$ maximizes $|x_j|$ over all $j \neq p$, then:
+  \item[(b)] \emph{(Brauer--Cassini)} If, in addition, $N \ge 2$ and $q \in \{1,\dots,N\} \setminus \{p\}$ maximizes $|x_j|$ over all $j \neq p$, then:
   \begin{itemize}
     \item whenever $x_q \neq 0$, the eigenvalue lies in the closed oval of Cassini
     \begin{equation}\label{eq:brauer}
@@ -201,7 +201,7 @@ Consider two symmetric centers $\pm c$ ($c > 0$) with common radius $R > 0$, who
   \begin{equation}\label{eq:cassini-gap}
     x_C^2 - x_G^2 = (c^2 - R^2) - (c - R)^2 = 2 R (c - R) > 0 \qquad (0 < R < c).
   \end{equation}
-  \item[(iii)] \emph{(Universal union inclusion)} For any nonnegative distances $d_1, d_2$ and positive radii $R_1, R_2$, $d_1 d_2 \le R_1 R_2 \implies (d_1 \le R_1 \text{ or } d_2 \le R_2)$; thus every Brauer oval is contained in the union of its two Ger\v{s}gorin discs.
+  \item[(iii)] \emph{(Universal union inclusion)} For any nonnegative distances $d_1, d_2 \ge 0$ and nonnegative radii $R_1, R_2 \ge 0$ (including zero-radius rows), $d_1 d_2 \le R_1 R_2 \implies (d_1 \le R_1 \text{ or } d_2 \le R_2)$; thus every Brauer oval is contained in the union of its two Ger\v{s}gorin discs.
 \end{enumerate}
 \end{theorem}
 
@@ -226,9 +226,9 @@ which is strictly positive whenever $R \neq C$ (for instance, at $(R,C) = (1,9)$
 \end{theorem}
 
 \begin{theorem}[Brualdi 3-Cycle Lemniscate Inclusion and Equilateral Centroid Exclusion; Lean Theorem~11]\label{thm:brualdi}
-For any positive radii $R_1, R_2, R_3 > 0$ and nonnegative distances $d_1, d_2, d_3$:
+For any nonnegative radii $R_1, R_2, R_3 \ge 0$ and nonnegative distances $d_1, d_2, d_3 \ge 0$:
 \begin{enumerate}
-  \item[(i)] $d_1 d_2 d_3 \le R_1 R_2 R_3 \implies (d_1 \le R_1 \text{ or } d_2 \le R_2 \text{ or } d_3 \le R_3)$, proving that every Brualdi~\cite{Brualdi1982} 3-cycle lemniscate is contained in the union of its three Ger\v{s}gorin discs.
+  \item[(i)] $d_1 d_2 d_3 \le R_1 R_2 R_3 \implies (d_1 \le R_1 \text{ or } d_2 \le R_2 \text{ or } d_3 \le R_3)$, proving that every Brualdi~\cite{Brualdi1982} directed 3-cycle lemniscate (including zero-radius rows) is contained in the union of its three Ger\v{s}gorin discs.
   \item[(ii)] For three centers forming an equilateral triangle of side $s > 2 R > 0$ with common radius $R$, the centroid lies at distance $s/\sqrt{3}$ from each vertex, so its lemniscate product $(s/\sqrt{3})^3$ strictly exceeds $R^3$ with cleared-power excess
   \begin{equation}\label{eq:brualdi-centroid}
     s^6 > (2 R)^6 = 64 R^6 > 27 R^6 \qquad \bigl(\text{excess factor } \tfrac{64}{27} > 1,\; \text{margin } 37 R^6\bigr).
@@ -240,14 +240,14 @@ For any positive radii $R_1, R_2, R_3 > 0$ and nonnegative distances $d_1, d_2, 
 
 For an arbitrary real $N \times N$ matrix $A = (a_{ij})$, decompose $A = H + K$ into its symmetric part $H = \frac{1}{2}(A + A^T)$ and skew-symmetric part $K = \frac{1}{2}(A - A^T)$.
 
-\begin{theorem}[Orthogonal Frobenius Decomposition and Schur Normal-Departure Deficit; Lean Theorems~12 \& 15]\label{thm:frobenius-split}
+\begin{theorem}[Orthogonal Frobenius Decomposition and Schur Real Symmetry-Departure Deficit; Lean Theorems~12 \& 15]\label{thm:frobenius-split}
 For every $N \ge 1$ and every real $N \times N$ matrix $A$,
 \begin{align}
   4 \Fnorm{A}^2 &= \Fnorm{2H}^2 + \Fnorm{2K}^2 = \sum_{i,j=1}^N (a_{ij} + a_{ji})^2 + \sum_{i,j=1}^N (a_{ij} - a_{ji})^2, \label{eq:frob-sum}\\
   4 \tr(A^2)    &= \Fnorm{2H}^2 - \Fnorm{2K}^2 = \sum_{i,j=1}^N (a_{ij} + a_{ji})^2 - \sum_{i,j=1}^N (a_{ij} - a_{ji})^2, \label{eq:frob-diff}\\
   2\bigl(\Fnorm{A}^2 - \tr(A^2)\bigr) &= \sum_{i,j=1}^N (a_{ij} - a_{ji})^2 = 4 \Fnorm{K}^2 \ge 0. \label{eq:schur-sym}
 \end{align}
-In particular, $\tr(A^2) \le \Fnorm{A}^2$, with equality if and only if $A$ is symmetric.
+In particular, $\tr(A^2) \le \Fnorm{A}^2$ for real $A$, with equality if and only if $A$ is symmetric. (For complex $A$ with Hermitian/skew-Hermitian parts $H = \frac{1}{2}(A + A^*)$ and $K = \frac{1}{2}(A - A^*)$, the analogous identity replaces $\tr(A^2)$ by $\re\tr(A^2) = \Fnorm{H}^2 - \Fnorm{K}^2$.)
 \end{theorem}
 
 By Schur's unitary triangularization~\cite{HornJohnson2013}, any $N \times N$ complex matrix $A$ with eigenvalues $\lambda_i = \alpha_i + \mathrm{i}\beta_i$ satisfies $\Fnorm{A}^2 = \Delta(A) + \sum_{i=1}^N (\alpha_i^2 + \beta_i^2)$, where $\Delta(A) \ge 0$ is the square of Henrici's departure from normality~\cite{Henrici1962} ($\Delta(A) = 0$ if and only if $A$ is normal). Combining this decomposition with Theorem~\ref{thm:mirsky-real} on both real and imaginary spectral coordinates yields an exact complex spread deficit.
@@ -274,11 +274,12 @@ with explicit nonnegative slack containing $2\Delta(A)$.
     \sum_{j=1}^M 2\beta_j^2 - 2\beta_k^2 = 2 \sum_{j \neq k} \beta_j^2 \ge 0.
   \end{equation}
   Combined with Schur's bound $\sum_{j=1}^M 2\beta_j^2 \le \Fnorm{K}^2 = \frac{1}{2}(\Fnorm{A}^2 - \tr(A^2))$~\cite{Bendixson1902,Hirsch1902}, this yields $2\beta_k^2 \le \Fnorm{K}^2 = \frac{1}{2}(\Fnorm{A}^2 - \tr(A^2))$.
-  \item[(b)] \emph{(Exact $2 \times 2$ Mirsky--Henrici gap)} For any real $2 \times 2$ matrix $A = \bigl(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\bigr)$,
-  \begin{equation}\label{eq:mirsky-2x2}
-    2(a^2 + b^2 + c^2 + d^2) - (a + d)^2 - \bigl((a - d)^2 + 4 b c\bigr) = 2(b - c)^2 \ge 0,
-  \end{equation}
-  identifying $2(b-c)^2$ as the exact $2\times 2$ departure from symmetry/normality.
+  \item[(b)] \emph{(Exact two-regime $2 \times 2$ Mirsky--Henrici spread gaps)} For any real $2 \times 2$ matrix $A = \bigl(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\bigr)$ with discriminant $D \coloneqq (a - d)^2 + 4 b c = (\lambda_1 - \lambda_2)^2$ and Mirsky upper bound $F_2 \coloneqq 2\bigl(\Fnorm{A}^2 - (\tr A)^2/2\bigr) = 2(a^2 + b^2 + c^2 + d^2) - (a + d)^2$:
+  \begin{align}
+    F_2 - D    &= 2(b - c)^2 \ge 0, \label{eq:mirsky-2x2-real}\\
+    F_2 - (-D) &= 2(a - d)^2 + 2(b + c)^2 \ge 0. \label{eq:mirsky-2x2-complex}
+  \end{align}
+  When $D \ge 0$ (real eigenvalues), $|\lambda_1 - \lambda_2|^2 = D$, so~\eqref{eq:mirsky-2x2-real} gives the exact Mirsky--Henrici gap $2\Delta(A) = 2(b - c)^2 = 4\Fnorm{K}^2$ (measuring departure from symmetry, which coincides with normality in the real-spectrum regime). When $D < 0$ (complex-conjugate eigenvalues), $|\lambda_1 - \lambda_2|^2 = -D > 0$, so~\eqref{eq:mirsky-2x2-complex} gives the exact Mirsky--Henrici gap $2\Delta(A) = 2(a - d)^2 + 2(b + c)^2$, which vanishes if and only if $a = d$ and $b = -c$ (for example, the normal skew-symmetric matrix $\bigl(\begin{smallmatrix} 0 & 1 \\ -1 & 0 \end{smallmatrix}\bigr)$ has $D = -4$, $|\lambda_1 - \lambda_2|^2 = 4 = F_2$, and zero complex gap $2\Delta(A) = 0$, whereas $2(b-c)^2 = 8 \neq 0$).
 \end{enumerate}
 \end{theorem}
 
@@ -303,7 +304,7 @@ Let $d \ge 1$, $a_0,\dots,a_d \in \mathbb{R}$, and $r \in \mathbb{R}$.
     = a_d (r - 1) r^d + a_0 (r^d - 1) + \sum_{k=1}^{d-1} (a_k - a_{k-1})(r^d - r^k).
   \end{equation}
   Whenever $0 < a_0 \le a_1 \le \dots \le a_d$ and $r > 1$, the first term is strictly positive and all remaining terms are nonnegative, so $a_0 + \sum_{k=1}^d (a_k - a_{k-1}) r^k < a_d r^{d+1}$, certifying that every root of $P$ satisfies $|z| \le 1$~\cite{Enestrom1893,Kakeya1912}.
-  \item[(b)] \emph{(Cleared scaled annulus law)} If $p, q > 0$ and $q a_k \le p a_{k+1}$ ($a_k / a_{k+1} \le p/q$) for all $0 \le k < d$, then the rescaled coefficients $b_k \coloneqq a_k p^k q^{d-k}$ of $q^d P(p w / q)$ satisfy $b_k \le b_{k+1}$ for all $0 \le k < d$, yielding $|z| \le p/q$ without division.
+  \item[(b)] \emph{(Cleared scaled annulus law)} If $a_0 > 0$, $p, q > 0$, and $q a_k \le p a_{k+1}$ for all $0 \le k < d$ (which inductively forces $a_k > 0$ and $a_k / a_{k+1} \le p/q$ for every $k$), then the rescaled positive coefficients $b_k \coloneqq a_k p^k q^{d-k}$ of $q^d P(p w / q)$ satisfy $0 < b_0 \le b_1 \le \dots \le b_d$, yielding the upper Enestr\"om--Kakeya annulus bound $|z| \le p/q$ without division. Applying the same criterion to the reciprocal polynomial $z^d P(1/z)$ yields the complementary lower annulus bound.
 \end{enumerate}
 \end{theorem}
 
@@ -320,15 +321,16 @@ For every degree $d \ge 1$:
     M \sum_{k=0}^{d-1} R_C^k = R_C^d - 1, \qquad
     \sum_{k=0}^{d-1} |a_k|\,R_C^k \le R_C^d - 1 < R_C^d,
   \end{equation}
-  certifying $|z| < 1 + M$ for every root $z$.
+  certifying $|z| < 1 + M$ for every root $z$ (since $\sum_{k=0}^{d-1} |a_k|\, r^{k - d}$ is strictly decreasing in $r > 0$, so $|z| \ge R_C$ is impossible).
   \item[(b)] \emph{(Fujiwara binary telescoping~\cite{Fujiwara1916})} Clearing $2^d$ in Fujiwara's weight partition $\sum_{k=1}^{d-1} 2^{-k} + 2\cdot 2^{-d} = 1$ yields the exact integer identity
   \begin{equation}\label{eq:fujiwara-bin}
     \sum_{k=1}^{d-1} 2^{d - k} + 2 = 2^d,
   \end{equation}
   which certifies that every root of $z^d + \sum_{k=1}^d c_k z^{d-k}$ satisfies
   \[
-    |z| \le R_F \coloneqq 2 \max\Bigl\{|c_1|,\, |c_2|^{1/2},\, \dots,\, |c_{d-1}|^{1/(d-1)},\, |c_d / 2|^{1/d}\Bigr\}.
+    |z| \le R_F \coloneqq 2 \max\Bigl(\bigl\{|c_k|^{1/k} : 1 \le k \le d - 1\bigr\} \cup \bigl\{|c_d / 2|^{1/d}\bigr\}\Bigr)
   \]
+  (reducing seamlessly to $R_F = 2|c_1/2| = |c_1|$ when $d = 1$).
 \end{enumerate}
 \end{theorem}
 
@@ -342,7 +344,10 @@ More generally, the one-parameter quartic family $Q_\beta(z) = z^4 - \beta z^3 -
 \[
   R_C(\beta) = 1 + \max(\beta, 1), \qquad R_F(\beta) = \max\bigl(2\beta,\, 2^{3/4}\bigr),
 \]
-where $2^{3/4} \approx 1.681792831$, yielding a sharp crossover precisely at $\beta^* = 1$ where $R_C(1) = R_F(1) = 2$ (while the true maximal root modulus is $r_{\max}(1) \approx 1.380277569$): Fujiwara strictly wins on $[0, 1)$ and Cauchy strictly wins on $(1, \infty)$ (Figure~\ref{fig:localization}, Panel~B).
+where $2^{3/4} \approx 1.681792831$, yielding a sharp crossover precisely at $\beta^* = 1$ where $R_C(1) = R_F(1) = 2$ (while the true maximal root modulus is $r_{\max}(1) \approx 1.380277569$): Fujiwara strictly wins on $[0, 1)$ and Cauchy strictly wins on $(1, \infty)$ (Figure~\ref{fig:localization}, Panel~B). Across all rational $\beta = p/q \ge 0$ ($p \ge 0, q > 0$), clearing $q^4$ gives the parametric Lean~4 theorem \code{cauchy_vs_fujiwara_qbeta_crossover}, driven on $(1,\infty)$ by the exact positive factorization
+\[
+  16 p^4 - (q + p)^4 = (p - q)\bigl(15 p^3 + 11 p^2 q + 5 p q^2 + q^3\bigr) > 0.
+\]
 \end{proposition}
 
 \begin{figure}[t]
@@ -473,16 +478,23 @@ where $2^{3/4} \approx 1.681792831$, yielding a sharp crossover precisely at $\b
 
 \section{Companion-Matrix Bridge and Universal Newton--Maclaurin SOS}\label{sec:newton}
 
-Every monic polynomial $P(z) = z^d + a_{d-1} z^{d-1} + \dots + a_0$ is the characteristic polynomial of its Frobenius companion matrix $C_P \in \mathbb{C}^{d \times d}$ (with subdiagonal ones and last column $(-a_0,-a_1,\dots,-a_{d-1})^T$, or equivalently its transpose with last row $(-a_0,\dots,-a_{d-1})$). Applying column Ger\v{s}gorin discs to $C_P$ (with row form of $C_P^T$) yields a direct bridge back to Cauchy's root radius.
+Every monic polynomial $P(z) = z^d + a_{d-1} z^{d-1} + \dots + a_0$ is the characteristic polynomial of its Frobenius companion matrix $C_P \in \mathbb{C}^{d \times d}$ (with subdiagonal ones at $(i,j) = (j+1, j)$ for $1 \le j < d$ and last column $(-a_0,-a_1,\dots,-a_{d-1})^T$). Applying \emph{row} Ger\v{s}gorin discs to $C_P$ (equivalently, \emph{column} Ger\v{s}gorin discs to $C_P^T$) yields a direct bridge back to Cauchy's root radius.
 
-\begin{theorem}[Companion-Matrix Ger\v{s}gorin-to-Cauchy Bridge; Lean Theorem~22]\label{thm:companion-bridge}
-For $C_P^T$ (whose rows correspond to the columns of $C_P$), the outer Ger\v{s}gorin reach of index $j \in \{1,\dots,d\}$ is $\rho_1 = |a_0|$ for $j = 1$ and $\rho_j = 1 + |a_{j-1}|$ for $2 \le j \le d$. Whenever $|a_k| \le M$ for all $0 \le k < d$, every outer reach satisfies $\rho_j \le 1 + M$, with strict unit slack $\rho_1 + 1 \le 1 + M$ at $j = 1$.
+\begin{theorem}[Companion-Matrix Row Ger\v{s}gorin-to-Cauchy Bridge; Lean Theorem~22]\label{thm:companion-bridge}
+For every degree $d \ge 1$ and every row index $i \in \{1,\dots,d\}$ of the Frobenius companion matrix $C_P$ (equivalently column $i$ of $C_P^T$), the exact outer row Ger\v{s}gorin reach $|(C_P)_{ii}| + R_i(C_P)$ equals
+\[
+  \rho_i(C_P) = \begin{cases}
+    |a_0|, & i = 1,\\
+    1 + |a_{i-1}|, & 2 \le i \le d
+  \end{cases}
+\]
+(holding seamlessly even at $d = 1$, where $(C_P)_{11} = -a_0$ and $R_1(C_P) = 0$). Whenever $|a_k| \le M$ for all $0 \le k < d$, every row reach satisfies $\rho_i(C_P) \le 1 + M$, with strict unit slack $\rho_1(C_P) + 1 \le 1 + M$ on row~$1$.
 \end{theorem}
 
-For any polynomial $P(z) = \prod_{i=1}^N (z - r_i) = \sum_{k=0}^N (-1)^k e_k(r) z^{N-k}$ whose $N$ roots $r_1,\dots,r_N \in \mathbb{R}$ are all real, define the normalized elementary symmetric means $E_k(r) \coloneqq e_k(r) / \binom{N}{k}$. The classical Newton--Maclaurin log-concavity inequalities $E_k(r)^2 \ge E_{k-1}(r) E_{k+1}(r)$ ($1 \le k \le N-1$) are usually proved by differentiating $P$ via Rolle's theorem~\cite{HardyLittlewoodPolya1952,Niculescu2000}, leaving no explicit nonnegative polynomial certificate. We now provide completely division-free, integer SOS certificates valid over \emph{all} real roots---positive, zero, or negative---without invoking reciprocals $1/r_i$ or restricting to positive orthants.
+For any polynomial $P(z) = \prod_{i=1}^N (z - r_i) = \sum_{k=0}^N (-1)^k e_k(r) z^{N-k}$ whose $N$ roots $r_1,\dots,r_N \in \mathbb{R}$ are all real, define the normalized elementary symmetric means $E_k(r) \coloneqq e_k(r) / \binom{N}{k}$ (with the convention $e_{-1} \coloneqq 0$). The classical Newton--Maclaurin log-concavity inequalities $E_k(r)^2 \ge E_{k-1}(r) E_{k+1}(r)$ ($1 \le k \le N-1$) are usually proved by differentiating $P$ via Rolle's theorem~\cite{HardyLittlewoodPolya1952,Niculescu2000}, leaving no explicit nonnegative polynomial certificate. We now provide completely division-free, integer SOS certificates valid over \emph{all} real roots---positive, zero, or negative---without invoking reciprocals $1/r_i$ or restricting to positive orthants.
 
 \begin{theorem}[All-$N$ Boundary ($k = 1$) and Dual ($k = N - 1$) Newton--Maclaurin SOS; Lean Theorems~23--24]\label{thm:nm-boundary-dual}
-For every integer $N \ge 1$ and arbitrary $r_1,\dots,r_N \in \mathbb{R}$,
+For every integer $N \ge 1$ (with $N \ge 2$ for~\eqref{eq:nm-km1}, or $e_{-1} = 0$ at $N = 1$) and arbitrary $r_1,\dots,r_N \in \mathbb{R}$,
 \begin{align}
   (N - 1) e_1^2 - 2 N e_2 &= \sum_{1 \le i < j \le N} (r_i - r_j)^2 \ge 0, \label{eq:nm-k1}\\
   (N - 1) e_{N-1}^2 - 2 N e_{N-2} e_N &= \sum_{1 \le i < j \le N} \!\left(\prod_{t \notin \{i,j\}} r_t\right)^{\!2} (r_i - r_j)^2 \ge 0. \label{eq:nm-km1}
@@ -546,25 +558,25 @@ Every main algebraic theorem in Sections~\ref{sec:traces}--\ref{sec:newton} has 
 5  & \codetbl{wolkowicz_styan_inner_lower_all_N}         & All-$N$ cleared inner Wolkowicz--Styan lower trace deficit (Thm~\ref{thm:ws-lower}) \\
 6  & \codetbl{mirsky_two_point_spread_sos_all_N}         & All-$N$ Mirsky two-point real spread SOS identity (Thm~\ref{thm:mirsky-real}) \\
 \midrule
-7  & \codetbl{gershgorin_row_dominance_all_N}            & All-$N$ Ger\v{s}gorin disc eigenvalue containment (Thm~\ref{thm:gershgorin-brauer}(a)) \\
-8  & \codetbl{brauer_cassini_two_index_all_N}            & All-$N$ Brauer--Cassini oval + $x_q=0$ degeneracy (Thm~\ref{thm:gershgorin-brauer}(b)) \\
-9  & \codetbl{cassini_oval_pinching_and_shrinkage}       & Pinching $R<c$, axial gap $2R(c-R)$, union inclusion (Thm~\ref{thm:cassini-shrink}) \\
+7  & \codetbl{gershgorin_row_dominance_all_N}            & All-$N$ integer Ger\v{s}gorin disc eigenvalue containment (Thm~\ref{thm:gershgorin-brauer}(a)) \\
+8  & \codetbl{brauer_cassini_two_index_all_N}            & All-$N$ ($p\neq q$) integer Brauer--Cassini oval + $x_q=0$ case (Thm~\ref{thm:gershgorin-brauer}(b)) \\
+9  & \codetbl{cassini_oval_pinching_and_shrinkage}       & Pinching $R<c$, gap $2R(c-R)$, union inclusion ($R_i\ge 0$) (Thm~\ref{thm:cassini-shrink}) \\
 10 & \codetbl{ostrowski_holder_half_disc_all_N}          & All-$N$ Ostrowski $\alpha=\tfrac{1}{2}$ Cauchy--Schwarz + $(R-C)^2$ gap (Thm~\ref{thm:ostrowski}) \\
-11 & \codetbl{brualdi_three_cycle_lemniscate}            & Brualdi 3-cycle union inclusion + $s^6 > 27R^6$ centroid margin (Thm~\ref{thm:brualdi}) \\
+11 & \codetbl{brualdi_three_cycle_lemniscate}            & Brualdi 3-cycle union ($R_i\ge 0$) + $s^6 > 27R^6$ centroid margin (Thm~\ref{thm:brualdi}) \\
 \midrule
-12 & \codetbl{frobenius_hermitian_skew_split_all_N}      & All-$N$ orthogonal Frobenius $H/K$ split for $\Fnorm{A}^2,\tr(A^2)$ (Thm~\ref{thm:frobenius-split}) \\
+12 & \codetbl{frobenius_symmetric_skew_split_all_N}      & All-$N$ real orthogonal Frobenius $H/K$ split for $\Fnorm{A}^2,\tr(A^2)$ (Thm~\ref{thm:frobenius-split}) \\
 13 & \codetbl{mirsky_henrici_complex_spread_sos_all_N}   & All-$N$ complex Mirsky--Henrici spread SOS with $\Delta \ge 0$ (Thm~\ref{thm:mirsky-henrici}) \\
-14 & \codetbl{bendixson_skew_frobenius_imag_bound_all_N} & All-$M$ Bendixson--Hirsch conjugate-pair skew-Frobenius bound (Thm~\ref{thm:bendixson-2x2}(a)) \\
-15 & \codetbl{schur_normal_departure_nonneg_all_N}       & All-$N$ Schur $2(\Fnorm{A}^2 - \tr(A^2)) = \sum(a_{ij}-a_{ji})^2 \ge 0$ (Thm~\ref{thm:frobenius-split}) \\
-16 & \codetbl{mirsky_two_by_two_exact_spread}            & Exact $2\times 2$ Mirsky--Henrici normal-departure gap $2(b-c)^2$ (Thm~\ref{thm:bendixson-2x2}(b)) \\
+14 & \codetbl{bendixson_skew_frobenius_imag_bound_all_N} & Conjugate-pair deficit coupled with Schur-skew bound (Thm~\ref{thm:bendixson-2x2}(a)) \\
+15 & \codetbl{schur_symmetry_departure_nonneg_all_N}     & All-$N$ real Schur symmetry deficit $2(\Fnorm{A}^2{-}\tr(A^2))=4\Fnorm{K}^2$ (Thm~\ref{thm:frobenius-split}) \\
+16 & \codetbl{mirsky_two_by_two_exact_spread}            & Exact two-regime $2\times 2$ Mirsky--Henrici gaps (real \& complex) (Thm~\ref{thm:bendixson-2x2}(b)) \\
 \midrule
 17 & \codetbl{enestrom_kakeya_telescoping_deficit_all_d} & All-degree $d \ge 1$ Enestr\"om--Kakeya positive telescoping deficit (Thm~\ref{thm:enestrom-kakeya}(a)) \\
 18 & \codetbl{enestrom_kakeya_scaled_annulus}            & Cleared-denominator scaled Enestr\"om--Kakeya annulus monotonicity (Thm~\ref{thm:enestrom-kakeya}(b)) \\
-19 & \codetbl{cauchy_geometric_radius_deficit_all_d}     & All-degree $d \ge 1$ Cauchy geometric-series root-radius deficit (Thm~\ref{thm:cauchy-fujiwara}(a)) \\
+19 & \codetbl{cauchy_geometric_radius_deficit_all_d}     & All-degree $d \ge 0$ Cauchy geometric-series root-radius deficit (Thm~\ref{thm:cauchy-fujiwara}(a)) \\
 20 & \codetbl{fujiwara_binary_telescoping_all_d}         & All-degree $d \ge 1$ Fujiwara binary identity $\sum 2^{d-k}+2 = 2^d$ (Thm~\ref{thm:cauchy-fujiwara}(b)) \\
-21 & \codetbl{cauchy_vs_fujiwara_crossover}              & Exact Cauchy vs.\ Fujiwara non-dominance crossover witnesses (Prop~\ref{prop:qbeta}) \\
+21 & \codetbl{cauchy_vs_fujiwara_qbeta_crossover}        & Parametric $\beta=p/q \ge 0$ crossover on $Q_\beta(z)=z^4-\beta z^3-1$ (Prop~\ref{prop:qbeta}) \\
 \midrule
-22 & \codetbl{companion_matrix_gershgorin_cauchy_bridge} & Companion-matrix column Ger\v{s}gorin-to-Cauchy slack law (Thm~\ref{thm:companion-bridge}) \\
+22 & \codetbl{companion_matrix_gershgorin_cauchy_bridge} & Formalized $C_P$ row Ger\v{s}gorin-to-Cauchy slack law (all $d\ge 1$) (Thm~\ref{thm:companion-bridge}) \\
 23 & \codetbl{newton_maclaurin_k1_sos_all_N}             & All-$N$ boundary $k=1$ Newton--Maclaurin SOS over all real roots (Thm~\ref{thm:nm-boundary-dual}) \\
 24 & \codetbl{newton_maclaurin_dual_km1_sos_all_N}       & All-$N$ dual $k=N-1$ Newton--Maclaurin SOS, zero division (Thm~\ref{thm:nm-boundary-dual}) \\
 25 & \codetbl{newton_maclaurin_cubic_k2_sos}             & Exact cubic ($N=3$) 3-square Newton--Maclaurin SOS (Thm~\ref{thm:nm-quartic}(a)) \\
@@ -578,7 +590,7 @@ To preserve strict transparency between formal and analytic layers, we delineate
 \begin{enumerate}
   \item \emph{Machine-checked Lean~4.36.0 kernel (\code{Int}):} All 26 theorems in Table~\ref{tab:lean-map} are proved over the exact integer ring $\mathbb{Z}$ with cleared denominators, no floating-point arithmetic, and zero external libraries. By homogeneity and polynomial identity equivalence over integral domains, every polynomial SOS and telescoping identity lifts verbatim to $\mathbb{Q}$ and $\mathbb{R}$, while the cleared inequalities lift to $\mathbb{Q}$ and (by density/continuity) to $\mathbb{R}$.
   \item \emph{Classical analytic bridges over $\mathbb{C}$:} Standard complex-analytic facts that connect these exact algebraic deficits to general complex matrices and polynomials---namely Schur's unitary triangularization yielding $\Delta(A) = \Fnorm{A}^2 - \sum_{i=1}^N |\lambda_i|^2 \ge 0$ and $\sum 2\beta_j^2 \le \Fnorm{K}^2$, the complex modulus triangle inequality in Ger\v{s}gorin/Brauer/Enestr\"om--Kakeya/Cauchy/Fujiwara, and the spectral identification of companion matrices with monic polynomials---are cited from standard references~\cite{HornJohnson2013,Varga2004,Marden1966} rather than re-formalized from a $\mathbb{C}$/topology library.
-  \item \emph{Symbolic exactness vs.\ visual coordinates:} The SymPy script \code{scripts/verify_zero_float.py} passes a hardened AST float audit (\code{ZERO_FLOAT_AST_CLEAN}, zero float literals or calls) alongside 6/6 exact \code{pytest} suites. High-precision 35-digit \code{mpmath} arithmetic is strictly confined to \code{scripts/compute_fig1_coords.py} solely for plotting Figure~\ref{fig:localization} and reporting decimal reference values ($2^{3/4}$, $r_{\max}(\beta)$, $\sqrt{0.51}$).
+  \item \emph{Symbolic exactness vs.\ visual coordinates:} Both the SymPy script \code{scripts/verify_zero_float.py} and the 6-test \code{pytest} suite \code{tests/test_localization_geometry.py} pass a hardened AST float audit (\code{ZERO_FLOAT_AST_CLEAN}, zero float/complex literals, zero numerical solvers such as \code{nroots}/\code{nsolve}, zero negative integer powers). High-precision 35-digit \code{mpmath} arithmetic is strictly confined to \code{scripts/compute_fig1_coords.py} solely for plotting Figure~\ref{fig:localization} and reporting decimal reference values ($2^{3/4}$, $r_{\max}(\beta)$, $\sqrt{0.51}$).
 \end{enumerate}
 \end{remark}
 

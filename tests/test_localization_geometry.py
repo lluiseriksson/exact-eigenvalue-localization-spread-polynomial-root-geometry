@@ -1,5 +1,5 @@
-"""Exact symbolic and high-precision pytest suite for Eigenvalue Localization,
-Matrix Spread, and Polynomial Root Geometry.
+"""Exact zero-float pytest suite for Eigenvalue Localization, Matrix Spread,
+and Polynomial Root Geometry.
 """
 from __future__ import annotations
 
@@ -16,9 +16,13 @@ import verify_zero_float as vzf  # noqa: E402
 
 
 def test_zero_float_ast_audit() -> None:
-    res = vzf.audit_zero_float_ast(ROOT / "scripts" / "verify_zero_float.py")
-    assert res["status"] == "ZERO_FLOAT_AST_CLEAN"
-    assert res["violations"] == 0
+    for target in (
+        ROOT / "scripts" / "verify_zero_float.py",
+        ROOT / "tests" / "test_localization_geometry.py",
+    ):
+        res = vzf.audit_zero_float_ast(target)
+        assert res["status"] == "ZERO_FLOAT_AST_CLEAN"
+        assert res["violations"] == 0
 
 
 def test_laguerre_samuelson_wolkowicz_styan_and_grids() -> None:
@@ -35,13 +39,10 @@ def test_laguerre_samuelson_wolkowicz_styan_and_grids() -> None:
             mu = sp.Rational(S, N)
             sig2 = sum((x - mu) ** 2 for x in tup) / N
             xmin, xmax = min(tup), max(tup)
-            # Outer Samuelson bound for every coordinate
             for xk in tup:
                 assert (xk - mu) ** 2 <= (N - 1) * sig2
-            # Inner Wolkowicz-Styan bounds
             assert sig2 <= (N - 1) * (xmax - mu) ** 2
             assert sig2 <= (N - 1) * (mu - xmin) ** 2
-            # Mirsky 2-point spread bound
             assert (xmax - xmin) ** 2 <= 2 * N * sig2
 
 
@@ -52,14 +53,16 @@ def test_gershgorin_brauer_ostrowski_brualdi() -> None:
 
     # Verify Cassini oval strictly beats Gershgorin union at the inner axial midpoint region
     c, R = sp.Integer(10), sp.Integer(7)
-    x_G = c - R  # = 3
-    x_C_sq = c**2 - R**2  # = 51 > 9 = x_G^2
+    x_G = c - R
+    x_C_sq = c**2 - R**2
     assert x_C_sq - x_G**2 == 2 * R * (c - R) == 42
 
 
 def test_mirsky_bendixson_henrici_exact() -> None:
     res = vzf.verify_mirsky_bendixson_henrici()
     assert res["frobenius_HK_split_exact"] is True
+    assert res["mirsky_2x2_real_gap"] == "2*(b - c)**2"
+    assert res["mirsky_2x2_complex_gap"] == "2*(a - d)**2 + 2*(b + c)**2"
     assert res["M3_henrici_delta"] == 1
     assert res["M3_bendixson_imag_sq_bound"] == "37/4"
 
@@ -73,14 +76,20 @@ def test_enestrom_kakeya_cauchy_fujiwara() -> None:
     res = vzf.verify_enestrom_kakeya_cauchy_fujiwara()
     assert res["verified_degrees"] == [1, 2, 3, 4, 5, 6]
 
-    # Verify Enestrom-Kakeya on P(z) = 1 + 2z + 3z^2 + 5z^3 (all roots in |z| <= 1, and in annulus [1/2, 3/5]?)
-    # Ratio bounds: a0/a1 = 1/2, a1/a2 = 2/3, a2/a3 = 3/5 => all roots in [1/2, 2/3]!
-    z = sp.Symbol("z")
-    P = 5 * z**3 + 3 * z**2 + 2 * z + 1
-    roots = sp.nroots(P, n=35)
-    for rt in roots:
-        mod = abs(rt)
-        assert sp.Rational(1, 2) <= mod <= sp.Rational(2, 3)
+    # Exact zero-float algebraic annulus certificate on P(z) = 1 + 2z + 3z^2 + 5z^3:
+    # Coefficient ratios: a0/a1 = 1/2, a1/a2 = 2/3, a2/a3 = 3/5 => annulus [1/2, 2/3].
+    # Upper bound |z| <= 2/3 via Theorem 5.1(b) on 27 * P(2w / 3) = 27 + 36w + 36w^2 + 40w^3:
+    w = sp.Symbol("w")
+    P_expr = 5 * w**3 + 3 * w**2 + 2 * w + 1
+    P_upper = sp.Poly(sp.expand(27 * P_expr.subs(w, sp.Rational(2, 3) * w)), w)
+    b_up = list(reversed(P_upper.all_coeffs()))  # [b0, b1, b2, b3]
+    assert b_up == [27, 36, 36, 40]
+    assert 0 < b_up[0] <= b_up[1] <= b_up[2] <= b_up[3]
+    # Lower bound |z| >= 1/2 via reciprocal polynomial 8 * w^3 * P(1 / (2w)) = 5 + 6w + 8w^2 + 8w^3:
+    P_lower = sp.Poly(sp.expand(8 * w**3 * P_expr.subs(w, sp.Rational(1, 2) / w)), w)
+    b_lo = list(reversed(P_lower.all_coeffs()))
+    assert b_lo == [5, 6, 8, 8]
+    assert 0 < b_lo[0] <= b_lo[1] <= b_lo[2] <= b_lo[3]
 
 
 def test_companion_and_newton_maclaurin_mixed_signs() -> None:
